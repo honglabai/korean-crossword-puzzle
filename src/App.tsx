@@ -435,21 +435,21 @@ export function App() {
 
         {/* TAB 4: MY (Records & Settings unified under 4th tab matching Screenshot 1) */}
         {activeTab === 'MY' && (
-          <div className="w-full max-w-4xl mx-auto px-3.5 sm:px-4 pt-2 pb-10">
-            <div className="flex items-center justify-center p-1 bg-slate-200/70 rounded-2xl max-w-xs mx-auto mb-4">
+          <div className="w-full max-w-4xl mx-auto px-1.5 sm:px-2 pt-1 pb-12">
+            <div className="flex items-center justify-center p-0.5 gap-0.5 bg-slate-200/80 rounded-[3px] max-w-xs mx-auto mb-2">
               <button
                 type="button"
                 onClick={() => {
                   sounds.playKey();
                   setMySubTab('RECORDS');
                 }}
-                className={`flex-1 py-2 px-3 rounded-xl text-xs font-black transition flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`flex-1 h-8 px-2 rounded-[3px] text-xs font-black transition flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap ${
                   mySubTab === 'RECORDS'
                     ? 'bg-white text-[#0288d1] shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <BarChart3 className="w-4 h-4" />
+                <BarChart3 className="w-3.5 h-3.5" />
                 <span>학습 기록 · 인증서</span>
               </button>
               <button
@@ -458,13 +458,13 @@ export function App() {
                   sounds.playKey();
                   setMySubTab('SETTINGS');
                 }}
-                className={`flex-1 py-2 px-3 rounded-xl text-xs font-black transition flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`flex-1 h-8 px-2 rounded-[3px] text-xs font-black transition flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap ${
                   mySubTab === 'SETTINGS'
                     ? 'bg-white text-[#0288d1] shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <Settings className="w-4 h-4" />
+                <Settings className="w-3.5 h-3.5" />
                 <span>환경 설정</span>
               </button>
             </div>

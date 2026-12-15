@@ -151,10 +151,10 @@ export const CrosswordBoard: React.FC<CrosswordBoardProps> = ({
 
   return (
     <div className="relative flex flex-col items-center select-none w-full touch-manipulation">
-      <div className="relative w-full aspect-square p-[2px] bg-slate-900 rounded-lg overflow-hidden transition-colors duration-200">
+      <div className="relative w-full aspect-square p-[1px] bg-slate-900 rounded-[3px] overflow-hidden transition-colors duration-200">
         {/* Dynamic NxN Grid Cells */}
         <div
-          className="grid gap-[1px] w-full h-full bg-slate-800/80"
+          className="grid gap-[1px] w-full h-full bg-slate-800"
           style={{
             gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`,
             gridTemplateRows: `repeat(${size}, minmax(0, 1fr))`,
@@ -174,7 +174,7 @@ export const CrosswordBoard: React.FC<CrosswordBoardProps> = ({
                 return (
                   <div
                     key={cellKey}
-                    className="w-full h-full bg-[#1e293b] transition-colors rounded-[4px] sm:rounded-[6px] border border-slate-800/80"
+                    className="w-full h-full aspect-square bg-[#1e293b] transition-colors rounded-[2px] border border-slate-800/80"
                   />
                 );
               }
@@ -234,7 +234,7 @@ export const CrosswordBoard: React.FC<CrosswordBoardProps> = ({
                     sounds.playKey();
                     onCellClick(r, c);
                   }}
-                  className={`relative flex items-center justify-center cursor-pointer transition-all duration-150 font-bold rounded-[4px] sm:rounded-[6px] select-none ${cellStyle}`}
+                  className={`relative w-full h-full aspect-square flex items-center justify-center cursor-pointer transition-all duration-150 font-bold rounded-[2px] select-none ${cellStyle}`}
                 >
                   {/* Top-Left Circled Number Badge */}
                   {cell.startNumberText && (
@@ -254,7 +254,7 @@ export const CrosswordBoard: React.FC<CrosswordBoardProps> = ({
                   {/* Top-Right Real-Time Validation Indicator Badge */}
                   {isCharCorrect && (
                     <span
-                      className={`absolute top-[1.5px] right-[1.5px] rounded-full bg-emerald-500 text-white flex items-center justify-center pointer-events-none shadow-2xs z-10 animate-in zoom-in-75 duration-150 ${
+                      className={`absolute top-[1px] right-[1px] rounded-[2px] bg-emerald-500 text-white flex items-center justify-center pointer-events-none z-10 ${
                         size <= 8 ? 'w-3 h-3 sm:w-3.5 sm:h-3.5' : 'w-2.5 h-2.5 sm:w-3 sm:h-3'
                       }`}
                       title="정답"
@@ -264,7 +264,7 @@ export const CrosswordBoard: React.FC<CrosswordBoardProps> = ({
                   )}
                   {isCharIncorrect && (
                     <span
-                      className={`absolute top-[1.5px] right-[1.5px] rounded-full bg-rose-500 text-white flex items-center justify-center pointer-events-none shadow-2xs z-10 animate-in zoom-in-75 duration-150 ${
+                      className={`absolute top-[1px] right-[1px] rounded-[2px] bg-rose-500 text-white flex items-center justify-center pointer-events-none z-10 ${
                         size <= 8 ? 'w-3 h-3 sm:w-3.5 sm:h-3.5' : 'w-2.5 h-2.5 sm:w-3 sm:h-3'
                       }`}
                       title="오답"

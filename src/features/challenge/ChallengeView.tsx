@@ -173,12 +173,10 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({
     };
   }, []);
 
-  // Dynamically cap crossword board max-width on mobile so Header (36) + Clue (66) + Board + Keyboard (166) + BottomNav (50) fit together in 1 viewport!
+  // Dynamically cap crossword board max-width on mobile so Header (34) + Clue (62) + Board + Square-Key Keyboard (156) + BottomNav (48) fit together on 1 screen!
   const boardMaxWidthPx = useMemo(() => {
-    // Minimal vertical overhead = 36 + 66 + 166 + 50 + 8 (tight gaps) = 326px
-    // When OS system keyboard is open, visualViewport excludes OS keyboard, so overhead is ~145px
-    const reserved = useSystemKeyboard ? 145 : 326;
-    return Math.max(240, Math.min(500, Math.floor(vpHeight - reserved)));
+    const reserved = useSystemKeyboard ? 138 : 310;
+    return Math.max(240, Math.min(460, Math.floor(vpHeight - reserved)));
   }, [vpHeight, useSystemKeyboard]);
 
   // Theme
@@ -820,10 +818,10 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({
 
   return (
     <>
-      <main className="max-w-6xl mx-auto px-1 sm:px-3 pt-1 pb-16 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-1.5 sm:gap-3 items-start w-full">
-          {/* Primary Gameplay Viewport Frame: Clue + Board + Keyboard fit simultaneously on 1 screen with minimal gaps */}
-          <div className="lg:col-span-7 flex flex-col items-center w-full gap-1">
+      <main className="max-w-6xl mx-auto px-1 sm:px-2 pt-0.5 pb-14 w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-1 sm:gap-2 items-start w-full">
+          {/* Primary Gameplay Viewport Frame: Clue + Square-Cell Board + Square-Key Keyboard fit simultaneously on 1 screen with minimal gaps */}
+          <div className="lg:col-span-7 flex flex-col items-center w-full gap-[3px]">
             {/* 1. Sticky Top Clue Card (Fixed 66px height) */}
             <div className="w-full sticky top-0 z-30 bg-slate-50/95">
               <ActiveClueCard
@@ -913,7 +911,7 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({
             </div>
 
             {/* 4. Secondary Controls & Level Switcher (below keyboard on scroll) */}
-            <div className="w-full bg-white rounded-xl border border-slate-200/80 shadow-2xs p-2 space-y-2 mt-1">
+            <div className="w-full bg-white rounded-[3px] border border-slate-200 p-1 space-y-1 mt-0.5">
               <GameControls
                 hintBalance={hintBalance}
                 onRequestHint={() => setIsChosungModalOpen(true)}

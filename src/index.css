@@ -9,6 +9,19 @@
   }
 }
 
+/* Uniform crisp subtle 3% corner radius across all buttons, boxes, cards, and badges (no oval/pill shapes) */
+button,
+section,
+article,
+aside,
+.rounded-3xl,
+.rounded-2xl,
+.rounded-xl,
+.rounded-lg,
+.rounded-full {
+  border-radius: 3px !important;
+}
+
 @keyframes spin-slow {
   from {
     transform: rotate(0deg);
