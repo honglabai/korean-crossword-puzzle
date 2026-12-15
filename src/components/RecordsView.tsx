@@ -61,61 +61,59 @@ export const RecordsView: React.FC<RecordsViewProps> = ({
   const masterStatus = isCategoryMasterEligible(activeCat, activeProg);
 
   return (
-    <div className="w-full max-w-4xl mx-auto px-4 py-4 pb-28 animate-in fade-in duration-200">
-      {/* 1. Header Overview Cards */}
-      <div className="text-center mb-5">
-        <h2 className="text-2xl font-black text-slate-800 tracking-tight flex items-center justify-center gap-2">
-          <Trophy className="w-6 h-6 text-amber-500" />
-          <span>내 지식 탐구 기록실</span>
-        </h2>
-        <p className="text-xs text-slate-500 mt-1">
+    <div className="w-full space-y-[3px] pb-2 animate-in fade-in duration-200">
+      {/* 1. Compact Header Banner (matching WrongWordsView) */}
+      <div className="p-2.5 bg-gradient-to-r from-[#0277bd] to-[#0288d1] rounded-[3px] text-white">
+        <div className="flex items-center gap-1.5">
+          <Trophy className="w-4 h-4 text-amber-300 shrink-0" />
+          <h2 className="text-sm font-black tracking-tight leading-none">내 지식 탐구 기록실</h2>
+        </div>
+        <p className="text-[11px] text-sky-100 mt-1 leading-snug">
           8대 분야별 관문 돌파 현황과 공식 마스터 인증서 발급 자격을 확인하세요.
         </p>
       </div>
 
       {/* Category Tabs */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-2 mb-4">
-        {CATEGORIES_REGISTRY.map((cat) => {
-          const isSelected = activeCat === cat.id;
-          const prog = categoryProgressMap[cat.id];
-          const cleared = prog?.totalClearedBoards || 0;
+      <div className="bg-white p-1.5 rounded-[3px] border border-slate-200">
+        <div className="grid grid-cols-4 gap-[3px]">
+          {CATEGORIES_REGISTRY.map((cat) => {
+            const isSelected = activeCat === cat.id;
+            const prog = categoryProgressMap[cat.id];
+            const cleared = prog?.totalClearedBoards || 0;
 
-          return (
-            <button
-              key={cat.id}
-              onClick={() => {
-                sounds.playKey();
-                setActiveCat(cat.id);
-              }}
-              className={`px-3 py-2 rounded-2xl border text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
-                isSelected
-                  ? 'bg-[#0288d1] text-white border-[#0288d1] shadow-xs'
-                  : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
-              }`}
-            >
-              <span>{cat.icon}</span>
-              <span>{cat.name}</span>
-              <span
-                className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                  isSelected ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'
+            return (
+              <button
+                key={cat.id}
+                onClick={() => {
+                  sounds.playKey();
+                  setActiveCat(cat.id);
+                }}
+                className={`h-8 px-1 rounded-[3px] border text-[11px] font-black transition flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer ${
+                  isSelected
+                    ? 'bg-[#0288d1] text-white border-[#0288d1]'
+                    : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
                 }`}
               >
-                {cleared}/30
-              </span>
-            </button>
-          );
-        })}
+                <img src={cat.iconImage} alt="" className="w-4 h-4 object-contain shrink-0" />
+                <span>{cat.name}</span>
+                <span className={`text-[9.5px] font-mono ${isSelected ? 'text-sky-100' : 'text-slate-400'}`}>
+                  {cleared}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Stats Summary Grid for Active Category */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-        <div className="p-4 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 shadow-xs flex flex-col items-center text-center">
-          <span className="text-[11px] font-bold text-slate-500">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-[3px]">
+        <div className="p-2 bg-white rounded-[3px] border border-slate-200 flex flex-col items-center text-center">
+          <span className="text-[10.5px] font-bold text-slate-500">
             {catMeta.name} 돌파 관문
           </span>
-          <span className="text-2xl font-black text-[#0288d1] mt-1 font-mono">
+          <span className="text-lg font-black text-[#0288d1] mt-0.5 font-mono leading-none">
             {activeProg.totalClearedBoards}
-            <span className="text-xs font-bold text-slate-500 ml-1">/ 30관문</span>
+            <span className="text-[11px] font-bold text-slate-500 ml-0.5">/ 30</span>
           </span>
         </div>
 
@@ -144,7 +142,7 @@ export const RecordsView: React.FC<RecordsViewProps> = ({
       </div>
 
       {/* Master Certificate Banner for this Category */}
-      <div className="w-full bg-gradient-to-r from-amber-50 via-white to-amber-50/40 rounded-3xl p-5 border border-amber-200 shadow-xs mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="w-full bg-gradient-to-r from-amber-50 via-white to-amber-50/40 rounded-[3px] p-2.5 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-3.5">
           <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl shrink-0 shadow-2xs">
             🎓
@@ -189,8 +187,8 @@ export const RecordsView: React.FC<RecordsViewProps> = ({
       </div>
 
       {/* 2. Gate Progress Grid (Lv.1 ~ Lv.10) for Selected Category */}
-      <div className="bg-white/95 backdrop-blur-md rounded-3xl border border-slate-200 p-5 shadow-sm mb-6">
-        <div className="flex items-center justify-between mb-4">
+      <div className="bg-white rounded-[3px] border border-slate-200 p-2.5 shadow-2xs">
+        <div className="flex items-center justify-between mb-2">
           <h3 className="text-base font-black text-slate-800 flex items-center gap-2">
             <Award className="w-5 h-5 text-[#0288d1]" />
             <span>

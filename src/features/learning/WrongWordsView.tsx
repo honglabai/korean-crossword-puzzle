@@ -68,58 +68,63 @@ export const WrongWordsView: React.FC<WrongWordsViewProps> = ({
   };
 
   return (
-    <div className="w-full max-w-2xl mx-auto space-y-4 animate-in fade-in duration-200">
+    <div className="w-full space-y-[3px] pb-2 animate-in fade-in duration-200">
       {/* Header Banner */}
-      <div className="p-4 bg-gradient-to-r from-amber-500 to-amber-600 rounded-3xl text-white shadow-md">
-        <div className="flex items-center gap-2 mb-1">
-          <BookOpen className="w-5 h-5 text-amber-200" />
-          <h2 className="text-lg font-black tracking-tight">나만의 맞춤 오답노트</h2>
+      <div className="p-2.5 bg-gradient-to-r from-amber-500 to-amber-600 rounded-[3px] text-white">
+        <div className="flex items-center gap-1.5">
+          <BookOpen className="w-4 h-4 text-amber-200 shrink-0" />
+          <h2 className="text-sm font-black tracking-tight leading-none">나만의 맞춤 오답노트</h2>
         </div>
-        <p className="text-xs text-amber-100 leading-relaxed">
-          퍼즐을 풀면서 틀렸거나 힌트를 사용했던 어휘를 규칙 기반 AI 알고리즘이 자동으로 수집하여 복습 퀴즈를 제공합니다.
+        <p className="text-[11px] text-amber-50 mt-1 leading-snug">
+          퍼즐을 풀면서 틀렸거나 힌트를 사용했던 어휘를 자동으로 수집하여 복습 퀴즈를 제공합니다.
         </p>
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-2xl border border-slate-200 shadow-2xs">
-        <div className="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0 max-w-full">
+      <div className="bg-white p-1.5 rounded-[3px] border border-slate-200 space-y-1.5">
+        <div className="flex items-center gap-[3px] overflow-x-auto max-w-full">
           <button
+            type="button"
             onClick={() => setSelectedCategory('ALL')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap ${
+            className={`h-7 px-2 rounded-[3px] text-[11px] font-black transition whitespace-nowrap shrink-0 cursor-pointer ${
               selectedCategory === 'ALL'
                 ? 'bg-slate-900 text-white'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
-            전체 분야
+            전체
           </button>
           {CATEGORIES_REGISTRY.map((cat) => (
             <button
+              type="button"
               key={cat.id}
               onClick={() => setSelectedCategory(cat.id)}
-              className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1 ${
+              className={`h-7 px-2 rounded-[3px] text-[11px] font-bold transition whitespace-nowrap flex items-center gap-1 shrink-0 cursor-pointer ${
                 selectedCategory === cat.id
                   ? 'bg-[#0288d1] text-white'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}
             >
-              <span>{cat.icon}</span>
+              <img src={cat.iconImage} alt="" className="w-3.5 h-3.5 object-contain shrink-0" />
               <span>{cat.name}</span>
             </button>
           ))}
         </div>
 
-        <div className="flex items-center gap-1 text-[11px] font-bold text-slate-500">
-          <Filter className="w-3.5 h-3.5 text-slate-400" />
-          <select
-            value={filterMastered}
-            onChange={(e) => setFilterMastered(e.target.value as any)}
-            className="bg-slate-100 rounded-lg px-2 py-1 text-slate-700 font-bold focus:outline-hidden"
-          >
-            <option value="ALL">전체 보기 ({wrongWords.length})</option>
-            <option value="UNMASTERED">복습 필요</option>
-            <option value="MASTERED">마스터 완료</option>
-          </select>
+        <div className="flex items-center justify-between text-[11px] font-bold text-slate-500">
+          <span className="text-slate-600">오답 어휘: {filteredWords.length}개</span>
+          <div className="flex items-center gap-1">
+            <Filter className="w-3.5 h-3.5 text-slate-400" />
+            <select
+              value={filterMastered}
+              onChange={(e) => setFilterMastered(e.target.value as any)}
+              className="bg-slate-100 rounded-[3px] px-1.5 py-0.5 text-slate-700 font-bold focus:outline-hidden"
+            >
+              <option value="ALL">전체 보기 ({wrongWords.length})</option>
+              <option value="UNMASTERED">복습 필요</option>
+              <option value="MASTERED">마스터 완료</option>
+            </select>
+          </div>
         </div>
       </div>
 

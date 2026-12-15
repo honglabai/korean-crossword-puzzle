@@ -149,6 +149,41 @@ export const CrosswordBoard: React.FC<CrosswordBoardProps> = ({
     return size <= 8 ? '28px' : size <= 10 ? '23px' : '19px';
   };
 
+  // Compute upper-left diagonal cell (왼쪽 대각선 위 칸) to host the direction toggle button without obscuring the active input cell
+  const diagonalToggleCell: { row: number; col: number } | null = (() => {
+    if (!selectedCell) return null;
+    const { row: sr, col: sc } = selectedCell;
+    const wordsAtSelected = board.placedWords.filter((pw) => {
+      if (pw.direction === 'across') {
+        return pw.startRow === sr && sc >= pw.startCol && sc < pw.startCol + pw.length;
+      } else {
+        return pw.startCol === sc && sr >= pw.startRow && sr < pw.startRow + pw.length;
+      }
+    });
+    if (wordsAtSelected.length <= 1) return null;
+
+    const inBounds = (rr: number, cc: number) => rr >= 0 && rr < size && cc >= 0 && cc < size;
+    // Priority 1: Upper-left diagonal cell (sr - 1, sc - 1)
+    if (inBounds(sr - 1, sc - 1)) {
+      return { row: sr - 1, col: sc - 1 };
+    }
+    // Edge fallbacks when selected cell is on top row (sr === 0) or left column (sc === 0)
+    const fallbacks = [
+      { row: sr - 1, col: sc + 1 },
+      { row: sr + 1, col: sc - 1 },
+      { row: sr + 1, col: sc + 1 },
+    ];
+    for (const fb of fallbacks) {
+      if (inBounds(fb.row, fb.col) && !board.grid[fb.row]?.[fb.col]?.isActive) {
+        return fb;
+      }
+    }
+    for (const fb of fallbacks) {
+      if (inBounds(fb.row, fb.col)) return fb;
+    }
+    return null;
+  })();
+
   return (
     <div className="relative flex flex-col items-center select-none w-full touch-manipulation">
       <div className="relative w-full aspect-square p-[1px] bg-slate-900 rounded-[3px] overflow-hidden transition-colors duration-200">
@@ -164,18 +199,42 @@ export const CrosswordBoard: React.FC<CrosswordBoardProps> = ({
             row.map((cell, c) => {
               const cellKey = `${r}-${c}`;
               const isSelected = selectedCell?.row === r && selectedCell?.col === c;
+              const isDiagonalToggleHost =
+                diagonalToggleCell?.row === r && diagonalToggleCell?.col === c;
               const inActiveWord = isCellInActiveWord(r, c);
               const isWrong = wrongCells.has(cellKey);
               const hasChosung = revealedChosungs.has(cellKey);
               const userVal = userGrid[r]?.[c] || '';
 
               if (!cell.isActive) {
-                // Inactive cell: Obsidian glass tile exposing background artwork
+                // Inactive cell: Obsidian tile (hosts upper-left diagonal direction toggle when selected cell is an intersection)
                 return (
                   <div
                     key={cellKey}
-                    className="w-full h-full aspect-square bg-[#1e293b] transition-colors rounded-[2px] border border-slate-800/80"
-                  />
+                    className="relative w-full h-full aspect-square bg-[#1e293b] transition-colors rounded-[2px] border border-slate-800/80 flex items-center justify-center"
+                  >
+                    {isDiagonalToggleHost && selectedCell && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          sounds.playKey();
+                          onCellClick(selectedCell.row, selectedCell.col);
+                        }}
+                        className={`w-[92%] h-[92%] z-30 rounded-[3px] text-white font-black flex flex-col items-center justify-center leading-none shadow-md cursor-pointer select-none border border-white/40 active:scale-95 transition ${
+                          activeDirection === 'across'
+                            ? 'bg-[#1a73e8] hover:bg-[#1565c0]'
+                            : 'bg-[#7b1fa2] hover:bg-[#6a1b9a]'
+                        }`}
+                        title="클릭하여 가로/세로 방향 전환"
+                      >
+                        <span className="text-[9px] sm:text-[11px]">
+                          {activeDirection === 'across' ? '가로' : '세로'}
+                        </span>
+                        <span className="text-[9px] sm:text-[10px] opacity-90 mt-0.5">⇄</span>
+                      </button>
+                    )}
+                  </div>
                 );
               }
 
@@ -216,15 +275,6 @@ export const CrosswordBoard: React.FC<CrosswordBoardProps> = ({
                 : isCharIncorrect
                 ? 'caret-rose-600 text-rose-700'
                 : 'caret-amber-600 text-slate-900';
-
-              const wordsInCell = board.placedWords.filter((pw) => {
-                if (pw.direction === 'across') {
-                  return pw.startRow === r && c >= pw.startCol && c < pw.startCol + pw.length;
-                } else {
-                  return pw.startCol === c && r >= pw.startRow && r < pw.startRow + pw.length;
-                }
-              });
-              const isCellIntersection = wordsInCell.length > 1;
 
               // Active cell: Direct in-cell text input
               return (
@@ -273,45 +323,27 @@ export const CrosswordBoard: React.FC<CrosswordBoardProps> = ({
                     </span>
                   )}
 
-                  {/* Direct In-Cell Input for Selected Cell */}
+                  {/* Direct In-Cell Input for Selected Cell (100% unobstructed) */}
                   {isSelected ? (
-                    <>
-                      <input
-                        ref={inputRef}
-                        type="text"
-                        value={userVal}
-                        onChange={handleInputChange}
-                        onKeyDown={handleKeyDown}
-                        onCompositionEnd={handleCompositionEnd}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onCellClick(r, c);
-                        }}
-                        inputMode={useSystemKeyboard ? 'text' : 'none'}
-                        autoComplete="off"
-                        autoCapitalize="off"
-                        autoCorrect="off"
-                        spellCheck="false"
-                        className={`w-full h-full text-center font-black bg-transparent outline-none p-0 m-0 cursor-text ${getLetterFontSize()} ${inputStyle}`}
-                        style={{ fontSize: getInputPixelFontSize() }}
-                      />
-                      {/* In-cell direction toggle badge for intersection/joint start cell */}
-                      {isCellIntersection && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            sounds.playKey();
-                            onCellClick(r, c);
-                          }}
-                          className="absolute bottom-[0.5px] right-[0.5px] z-30 px-1 py-0.2 rounded-[3px] bg-slate-900/90 hover:bg-slate-950 text-white text-[7.5px] sm:text-[9px] font-black flex items-center gap-0.5 shadow-xs cursor-pointer select-none border border-white/20 active:scale-95 transition"
-                          title="클릭하여 가로/세로 방향 및 힌트 전환"
-                        >
-                          <span>{activeDirection === 'across' ? '가로' : '세로'}</span>
-                          <span className="text-[7px] opacity-80">⇄</span>
-                        </button>
-                      )}
-                    </>
+                    <input
+                      ref={inputRef}
+                      type="text"
+                      value={userVal}
+                      onChange={handleInputChange}
+                      onKeyDown={handleKeyDown}
+                      onCompositionEnd={handleCompositionEnd}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onCellClick(r, c);
+                      }}
+                      inputMode={useSystemKeyboard ? 'text' : 'none'}
+                      autoComplete="off"
+                      autoCapitalize="off"
+                      autoCorrect="off"
+                      spellCheck="false"
+                      className={`w-full h-full text-center font-black bg-transparent outline-none p-0 m-0 cursor-text ${getLetterFontSize()} ${inputStyle}`}
+                      style={{ fontSize: getInputPixelFontSize() }}
+                    />
                   ) : userVal ? (
                     <span className={`leading-none pointer-events-none ${getLetterFontSize()} ${letterTextColor}`}>
                       {userVal}
@@ -321,6 +353,29 @@ export const CrosswordBoard: React.FC<CrosswordBoardProps> = ({
                       {cell.chosungChar}
                     </span>
                   ) : null}
+
+                  {/* Rare case: if upper-left diagonal cell happens to be an active tile, show a compact top-left corner toggle on that diagonal cell */}
+                  {isDiagonalToggleHost && selectedCell && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        sounds.playKey();
+                        onCellClick(selectedCell.row, selectedCell.col);
+                      }}
+                      className={`absolute inset-[2px] z-30 rounded-[3px] text-white font-black flex flex-col items-center justify-center leading-none shadow-md cursor-pointer select-none border border-white/50 active:scale-95 transition ${
+                        activeDirection === 'across'
+                          ? 'bg-[#1a73e8]/95 hover:bg-[#1565c0]'
+                          : 'bg-[#7b1fa2]/95 hover:bg-[#6a1b9a]'
+                      }`}
+                      title="클릭하여 가로/세로 방향 전환"
+                    >
+                      <span className="text-[9px] sm:text-[11px]">
+                        {activeDirection === 'across' ? '가로' : '세로'}
+                      </span>
+                      <span className="text-[9px] sm:text-[10px] opacity-90 mt-0.5">⇄</span>
+                    </button>
+                  )}
                 </div>
               );
             })

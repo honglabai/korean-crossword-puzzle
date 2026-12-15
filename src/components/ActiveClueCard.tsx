@@ -111,13 +111,9 @@ export const ActiveClueCard: React.FC<ActiveClueCardProps> = ({
             </span>
           )}
 
-          {isCompleted ? (
+          {isCompleted && (
             <span className="h-[34px] inline-flex items-center justify-center text-[11.5px] font-black text-emerald-700 bg-emerald-50 px-2 rounded-[3px] border border-emerald-300 leading-none whitespace-nowrap shrink-0">
               ✓완성
-            </span>
-          ) : (
-            <span className="h-[34px] inline-flex items-center justify-center text-[11.5px] font-bold text-slate-600 bg-slate-100 px-2 rounded-[3px] border border-slate-200 leading-none whitespace-nowrap shrink-0">
-              {activeWord.length}글자
             </span>
           )}
         </div>

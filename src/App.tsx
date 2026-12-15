@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
 import { BoardData, CategoryId } from './types/puzzle';
-import { ThemeId } from './types/theme';
+import { ThemeId, THEMES } from './types/theme';
 import { WorkbookHeader } from './components/WorkbookHeader';
 import { BottomNavBar, TabType } from './components/BottomNavBar';
 import { PolicyTab } from './components/LegalPolicyModal';
@@ -436,15 +436,15 @@ export function App() {
 
         {/* TAB 4: MY (Records & Settings unified under 4th tab matching Screenshot 1) */}
         {activeTab === 'MY' && (
-          <div className="w-full max-w-4xl mx-auto px-1.5 sm:px-2 pt-1 pb-12">
-            <div className="flex items-center justify-center p-0.5 gap-0.5 bg-slate-200/80 rounded-[3px] max-w-xs mx-auto mb-2">
+          <div className="w-full max-w-xl mx-auto px-1 pt-[3px] pb-14">
+            <div className="grid grid-cols-2 p-[2px] gap-[2px] bg-slate-200/80 rounded-[3px] w-full mb-[3px]">
               <button
                 type="button"
                 onClick={() => {
                   sounds.playKey();
                   setMySubTab('RECORDS');
                 }}
-                className={`flex-1 h-8 px-2 rounded-[3px] text-xs font-black transition flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap ${
+                className={`h-8 px-2 rounded-[3px] text-xs font-black transition flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap ${
                   mySubTab === 'RECORDS'
                     ? 'bg-white text-[#0288d1] shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -459,7 +459,7 @@ export function App() {
                   sounds.playKey();
                   setMySubTab('SETTINGS');
                 }}
-                className={`flex-1 h-8 px-2 rounded-[3px] text-xs font-black transition flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap ${
+                className={`h-8 px-2 rounded-[3px] text-xs font-black transition flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap ${
                   mySubTab === 'SETTINGS'
                     ? 'bg-white text-[#0288d1] shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -490,7 +490,7 @@ export function App() {
                   currentLevel={currentLevel}
                   maxUnlockedLevel={maxUnlockedLevel}
                   hintBalance={saveData.hintBalance}
-                  currentTheme={undefined as any}
+                  currentTheme={THEMES[(saveData.settings.themeId as ThemeId)] || THEMES.classic}
                   isMuted={isMuted}
                   fontSize={saveData.settings.fontSize}
                   highContrast={saveData.settings.highContrast}

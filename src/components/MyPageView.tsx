@@ -59,7 +59,7 @@ export const MyPageView: React.FC<MyPageViewProps> = ({
   currentLevel: _currentLevel,
   maxUnlockedLevel,
   hintBalance,
-  currentTheme,
+  currentTheme = THEMES.classic,
   isMuted,
   fontSize,
   highContrast = false,
@@ -157,11 +157,11 @@ export const MyPageView: React.FC<MyPageViewProps> = ({
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto px-4 py-4 pb-28 animate-in fade-in duration-200">
+    <div className="w-full space-y-[3px] pb-2 animate-in fade-in duration-200">
       {/* Backup notification banner */}
       {backupStatus && (
         <div
-          className={`p-3.5 mb-4 rounded-2xl border text-xs font-bold flex items-center gap-2 animate-in fade-in duration-200 ${
+          className={`p-2 rounded-[3px] border text-xs font-bold flex items-center gap-1.5 animate-in fade-in duration-200 ${
             backupStatus.type === 'success'
               ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
               : 'bg-red-50 text-red-800 border-red-200'
@@ -173,11 +173,11 @@ export const MyPageView: React.FC<MyPageViewProps> = ({
       )}
 
       {/* 1. User Profile Header Card */}
-      <div className="bg-white/95 backdrop-blur-md rounded-3xl border border-slate-200 p-5 shadow-sm mb-4">
-        <div className="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#0288d1] to-sky-400 flex items-center justify-center text-white shadow-md text-3xl shrink-0">
-              {currentCatMeta.icon}
+      <div className="bg-white rounded-[3px] border border-slate-200 p-2.5 shadow-2xs">
+        <div className="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <div className="w-12 h-12 rounded-[3px] bg-sky-50 border border-sky-200 flex items-center justify-center p-1.5 shrink-0">
+              <img src={currentCatMeta.iconImage} alt={currentCatMeta.name} className="w-full h-full object-contain" />
             </div>
 
             <div className="text-center sm:text-left">
@@ -241,7 +241,7 @@ export const MyPageView: React.FC<MyPageViewProps> = ({
       </div>
 
       {/* 2. Knowledge Category Switcher */}
-      <div className="bg-white/95 backdrop-blur-md rounded-3xl border border-slate-200 p-5 shadow-sm mb-4">
+      <div className="bg-white rounded-[3px] border border-slate-200 p-2.5 shadow-2xs">
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-sm font-black text-slate-800 flex items-center gap-1.5">
             <Sparkles className="w-4 h-4 text-[#0288d1]" />
@@ -278,7 +278,7 @@ export const MyPageView: React.FC<MyPageViewProps> = ({
       </div>
 
       {/* 3. Certificate & Hints Action Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-[3px]">
         {/* Certificate Card */}
         <div className="p-4 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
           <div>
@@ -351,7 +351,7 @@ export const MyPageView: React.FC<MyPageViewProps> = ({
       </div>
 
       {/* 4. Accessibility & Senior Friendly Settings */}
-      <div className="bg-white/95 backdrop-blur-md rounded-3xl border border-slate-200 p-5 shadow-sm mb-4 space-y-4">
+      <div className="bg-white rounded-[3px] border border-slate-200 p-2.5 shadow-2xs space-y-2">
         <h3 className="text-base font-black text-slate-800 flex items-center gap-2">
           <Type className="w-5 h-5 text-[#0288d1]" />
           <span>시각 편의 및 접근성 설정 (시니어 특화)</span>
@@ -454,7 +454,7 @@ export const MyPageView: React.FC<MyPageViewProps> = ({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {(Object.keys(THEMES) as ThemeId[]).map((tId) => {
               const theme = THEMES[tId];
-              const isSelected = currentTheme.id === tId;
+              const isSelected = (currentTheme?.id || 'classic') === tId;
 
               return (
                 <button
@@ -479,16 +479,16 @@ export const MyPageView: React.FC<MyPageViewProps> = ({
       </div>
 
       {/* 5. Data Backup & Restore Feature */}
-      <div className="bg-white/95 backdrop-blur-md rounded-3xl border border-slate-200 p-5 shadow-sm mb-4">
-        <h3 className="text-base font-black text-slate-800 mb-2 flex items-center gap-2">
+      <div className="bg-white rounded-[3px] border border-slate-200 p-2.5 shadow-2xs">
+        <h3 className="text-sm font-black text-slate-800 mb-1 flex items-center gap-1.5">
           <Download className="w-4 h-4 text-[#0288d1]" />
           <span>데이터 안전 백업 및 복원</span>
         </h3>
-        <p className="text-xs text-slate-500 mb-4">
+        <p className="text-[11px] text-slate-500 mb-2">
           기기를 변경하거나 브라우저 캐시 삭제 시에도 안심하세요! 게임 진행도와 인증서를 파일로 저장하고 언제든 복원할 수 있습니다.
         </p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-2 gap-1.5">
           <button
             onClick={handleExportBackup}
             className="py-2.5 px-3 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-black shadow-xs transition flex items-center justify-center gap-2"
@@ -516,7 +516,7 @@ export const MyPageView: React.FC<MyPageViewProps> = ({
       </div>
 
       {/* 6. Diagnostic Placement Test & PWA App Install */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-[3px]">
         <div className="bg-white/95 rounded-2xl border border-slate-200 p-4 shadow-xs flex items-center justify-between">
           <div>
             <h4 className="text-xs font-black text-slate-800 flex items-center gap-1">
@@ -559,7 +559,7 @@ export const MyPageView: React.FC<MyPageViewProps> = ({
       </div>
 
       {/* 7. Legal Policies & Service Information (Google AdSense Compliance) */}
-      <div className="bg-white/95 backdrop-blur-md rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3 mb-4">
+      <div className="bg-white rounded-[3px] border border-slate-200 p-2.5 shadow-2xs space-y-1.5">
         <div className="flex items-center gap-2 mb-1">
           <Shield className="w-4 h-4 text-[#0288d1]" />
           <h3 className="text-sm font-black text-slate-800">서비스 정책 및 이용 안내</h3>
