@@ -173,10 +173,10 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({
     };
   }, []);
 
-  // Dynamically cap crossword board max-width on mobile so Header (34) + Clue (62) + Board + Square-Key Keyboard (156) + BottomNav (48) fit together on 1 screen!
+  // Dynamically cap crossword board max-width on mobile so Fixed Header (52) + Clue (82) + Board + Square-Key Keyboard (156) + BottomNav (48) fit together on 1 screen!
   const boardMaxWidthPx = useMemo(() => {
-    const reserved = useSystemKeyboard ? 138 : 310;
-    return Math.max(240, Math.min(460, Math.floor(vpHeight - reserved)));
+    const reserved = useSystemKeyboard ? 168 : 346;
+    return Math.max(220, Math.min(460, Math.floor(vpHeight - reserved)));
   }, [vpHeight, useSystemKeyboard]);
 
   // Theme
@@ -822,8 +822,8 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-1 sm:gap-2 items-start w-full">
           {/* Primary Gameplay Viewport Frame: Clue + Square-Cell Board + Square-Key Keyboard fit simultaneously on 1 screen with minimal gaps */}
           <div className="lg:col-span-7 flex flex-col items-center w-full gap-[3px]">
-            {/* 1. Sticky Top Clue Card (Fixed 66px height) */}
-            <div className="w-full sticky top-0 z-30 bg-slate-50/95">
+            {/* 1. Sticky Top Clue Card (docked cleanly under 52px fixed top header) */}
+            <div className="w-full sticky top-[52px] z-30 bg-slate-50/95">
               <ActiveClueCard
                 activeWord={activeWord}
                 activeDirection={activeDirection}
