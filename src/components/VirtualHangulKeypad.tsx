@@ -42,15 +42,14 @@ export const VirtualHangulKeypad: React.FC<VirtualHangulKeypadProps> = ({
 
   const topRow = isShift ? ROW_1_SHIFT : ROW_1;
 
-  // Exact 1/10 width minus gaps (9 * 2px = 18px) so every letter key in rows 1, 2, 3 is an identical perfect square
+  // Exact 1/10 width minus 2px gaps so every letter key across rows 1, 2, 3 is an identical square
   const squareKeyClass =
     'w-[calc((100%-18px)/10)] aspect-square p-0 bg-white hover:bg-sky-50 active:bg-sky-100 active:scale-95 text-slate-900 font-black text-[19px] sm:text-[21px] leading-none rounded-[3px] shadow-[0_1px_0_rgba(15,23,42,0.2)] border border-slate-300/80 flex items-center justify-center transition cursor-pointer overflow-hidden shrink-0';
 
   return (
     <div
-      className="w-full max-w-[440px] mx-auto bg-[#e4ebf2] border border-slate-300/90 p-[3px] select-none touch-manipulation rounded-[3px] shrink-0"
+      className="w-full bg-[#e4ebf2] border border-slate-300 p-[2px] select-none touch-manipulation rounded-[3px] shrink-0"
       onMouseDown={(e) => {
-        // Keep focus on active cell input for seamless physical keyboard support
         e.preventDefault();
       }}
     >
@@ -126,77 +125,63 @@ export const VirtualHangulKeypad: React.FC<VirtualHangulKeypadProps> = ({
         </button>
       </div>
 
-      {/* Row 4: Compact Action Bar (34px, 3% corner radius) */}
-      <div className="flex items-center gap-[2px]">
-        {onRequestHint && (
-          <button
-            type="button"
-            onClick={() => {
-              sounds.playHint();
-              onRequestHint();
-            }}
-            className="h-[34px] px-2 bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-900 border border-amber-300 rounded-[3px] text-xs font-black flex items-center gap-1 leading-none whitespace-nowrap transition cursor-pointer shrink-0"
-            title="초성 힌트 보기"
-          >
-            <Lightbulb className="w-3.5 h-3.5 text-amber-500 fill-amber-300 shrink-0" />
-            <span>힌트</span>
-            {typeof hintBalance === 'number' && (
-              <span className="text-[10px] bg-amber-200/90 text-amber-900 px-1 py-0.5 rounded-[2px] font-black leading-none">
-                {hintBalance}
-              </span>
-            )}
-          </button>
-        )}
+      {/* Row 4: Exact 10-column grid matching the 10 keys above (2 + 2 + 2 + 1 + 3 = 10 cols) */}
+      <div className="grid grid-cols-10 gap-[2px] w-full">
+        <button
+          type="button"
+          onClick={() => {
+            sounds.playHint();
+            if (onRequestHint) onRequestHint();
+          }}
+          className="col-span-2 h-[34px] p-0 bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-900 border border-amber-300 rounded-[3px] text-[11.5px] font-black flex items-center justify-center gap-0.5 leading-none whitespace-nowrap transition cursor-pointer"
+          title="초성 힌트 보기"
+        >
+          <Lightbulb className="w-3.5 h-3.5 text-amber-500 fill-amber-300 shrink-0" />
+          <span>{typeof hintBalance === 'number' ? `힌트${hintBalance}` : '힌트'}</span>
+        </button>
 
-        <div className="flex items-center gap-[2px] flex-1">
-          {onPrevCell && (
-            <button
-              type="button"
-              onClick={() => {
-                sounds.playKey();
-                onPrevCell();
-              }}
-              className="flex-1 h-[34px] p-0 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 border border-slate-300/80 rounded-[3px] text-xs font-black flex items-center justify-center leading-none whitespace-nowrap shadow-[0_1px_0_rgba(15,23,42,0.14)] transition cursor-pointer"
-              title="이전 칸"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              <span>이전</span>
-            </button>
-          )}
-          {onNextCell && (
-            <button
-              type="button"
-              onClick={() => {
-                sounds.playKey();
-                onNextCell();
-              }}
-              className="flex-1 h-[34px] p-0 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 border border-slate-300/80 rounded-[3px] text-xs font-black flex items-center justify-center leading-none whitespace-nowrap shadow-[0_1px_0_rgba(15,23,42,0.14)] transition cursor-pointer"
-              title="다음 칸"
-            >
-              <span>다음</span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          )}
-        </div>
+        <button
+          type="button"
+          onClick={() => {
+            sounds.playKey();
+            if (onPrevCell) onPrevCell();
+          }}
+          className="col-span-2 h-[34px] p-0 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 border border-slate-300/80 rounded-[3px] text-xs font-black flex items-center justify-center leading-none whitespace-nowrap shadow-[0_1px_0_rgba(15,23,42,0.14)] transition cursor-pointer"
+          title="이전 칸"
+        >
+          <ChevronLeft className="w-4 h-4 shrink-0" />
+          <span>이전</span>
+        </button>
 
-        {onToggleSystemKeyboard && (
-          <button
-            type="button"
-            onClick={() => {
-              sounds.playKey();
-              onToggleSystemKeyboard();
-            }}
-            className={`h-[34px] px-2 rounded-[3px] text-[11px] font-bold border flex items-center gap-1 leading-none whitespace-nowrap transition active:scale-95 cursor-pointer shrink-0 ${
-              useSystemKeyboard
-                ? 'bg-sky-100 text-sky-800 border-sky-300'
-                : 'bg-white text-slate-600 border-slate-300/80 hover:bg-slate-50'
-            }`}
-            title="스마트폰 기본 키보드 전환"
-          >
-            <Keyboard className="w-3.5 h-3.5 shrink-0" />
-            <span className="hidden sm:inline">{useSystemKeyboard ? '기본 자판' : '기기 자판'}</span>
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => {
+            sounds.playKey();
+            if (onNextCell) onNextCell();
+          }}
+          className="col-span-2 h-[34px] p-0 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 border border-slate-300/80 rounded-[3px] text-xs font-black flex items-center justify-center leading-none whitespace-nowrap shadow-[0_1px_0_rgba(15,23,42,0.14)] transition cursor-pointer"
+          title="다음 칸"
+        >
+          <span>다음</span>
+          <ChevronRight className="w-4 h-4 shrink-0" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            sounds.playKey();
+            if (onToggleSystemKeyboard) onToggleSystemKeyboard();
+          }}
+          className={`col-span-1 h-[34px] p-0 rounded-[3px] border flex items-center justify-center transition active:scale-95 cursor-pointer ${
+            useSystemKeyboard
+              ? 'bg-sky-100 text-sky-800 border-sky-400'
+              : 'bg-white text-slate-600 border-slate-300/80 hover:bg-slate-50'
+          }`}
+          title={useSystemKeyboard ? '기본 자판 켜짐 (클릭하여 끄기)' : '스마트폰 기본 키보드 전환'}
+          aria-label="스마트폰 기본 키보드 전환"
+        >
+          <Keyboard className="w-4 h-4" />
+        </button>
 
         <button
           type="button"
@@ -205,7 +190,7 @@ export const VirtualHangulKeypad: React.FC<VirtualHangulKeypadProps> = ({
             if (onConfirm) onConfirm();
             else if (onNextCell) onNextCell();
           }}
-          className="h-[34px] px-4 bg-[#1a73e8] hover:bg-[#1565c0] active:scale-95 text-white font-black text-xs sm:text-sm leading-none whitespace-nowrap rounded-[3px] shadow-[0_1px_0_rgba(15,23,42,0.2)] transition cursor-pointer shrink-0"
+          className="col-span-3 h-[34px] p-0 bg-[#1a73e8] hover:bg-[#1565c0] active:scale-95 text-white font-black text-xs sm:text-sm leading-none whitespace-nowrap rounded-[3px] shadow-[0_1px_0_rgba(15,23,42,0.2)] transition cursor-pointer"
         >
           확인
         </button>

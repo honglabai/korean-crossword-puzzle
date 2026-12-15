@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   Play,
-  Share2,
   ChevronRight,
   CheckCircle2,
   GraduationCap,
@@ -46,9 +45,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onOpenDailyChallenge,
   onOpenWrongWordsReview,
   onNavigateTab,
-  onShareApp,
 }) => {
-  const [copied, setCopied] = useState(false);
   const todayKST = getKSTDateString();
   const recentActive = getMostRecentActiveGame();
 
@@ -80,49 +77,26 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const featuredArticle = KNOWLEDGE_ARTICLES[activeCategory] || KNOWLEDGE_ARTICLES.POLITICS;
   const featuredSlug = CATEGORY_ARTICLE_SLUGS[activeCategory] || 'politics';
 
-  const handleShareClick = async () => {
-    sounds.playKey();
-    const shareText = `🧩 [지식 탐구 낱말퍼즐]\n8대 지식 영역(정치·사회·문화·스포츠·한국사·세계사·음악·미술) 2,480개 어휘와 함께하는 대한민국 십자말풀이!\n지금 무료로 도전해보세요: https://crossword.honglabai.com`;
-
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: '지식 탐구 낱말퍼즐',
-          text: shareText,
-          url: 'https://crossword.honglabai.com',
-        });
-        return;
-      } catch {}
-    }
-
-    try {
-      await navigator.clipboard.writeText(shareText);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {}
-    onShareApp();
-  };
-
   return (
     <main
       id="main-content"
       role="main"
-      className="w-full max-w-xl mx-auto px-1.5 sm:px-2 pt-0.5 pb-4 space-y-1 animate-in fade-in duration-200"
+      className="w-full max-w-xl mx-auto px-1 pt-[3px] pb-14 space-y-[3px] animate-in fade-in duration-200"
     >
-      {/* 1. 진행 중인 퍼즐 이어하기 (Fixed 66px, 3% corners) */}
+      {/* 1. 진행 중인 퍼즐 이어하기 (Fixed 60px, uniform 78px right CTA button) */}
       <section
         aria-label="진행 중인 퍼즐 이어하기"
         onClick={() => {
           sounds.playKey();
           onResumeGame(activeCategory);
         }}
-        className="w-full h-[66px] rounded-[3px] px-2.5 py-1.5 bg-gradient-to-r from-[#3f6ce8] via-[#1c92e6] to-[#11b5d8] text-white shadow-2xs relative overflow-hidden cursor-pointer hover:brightness-105 transition group select-none flex items-center justify-between gap-2"
+        className="w-full h-[60px] rounded-[3px] px-2 py-1 bg-gradient-to-r from-[#3f6ce8] via-[#1c92e6] to-[#11b5d8] text-white relative overflow-hidden cursor-pointer hover:brightness-105 transition group select-none flex items-center justify-between gap-2"
       >
         <div className="min-w-0 flex-1">
-          <h2 className="text-[14.5px] font-black tracking-tight leading-none truncate whitespace-nowrap">
+          <h2 className="text-[14px] font-black tracking-tight leading-none truncate whitespace-nowrap">
             진행 중인 퍼즐 이어하기
           </h2>
-          <p className="text-[11.5px] text-sky-50/95 font-bold mt-1 leading-none truncate whitespace-nowrap">
+          <p className="text-[11px] text-sky-50/95 font-bold mt-1 leading-none truncate whitespace-nowrap">
             {activeCatMeta.name} Lv.{activeLevel} · 제{activeBoard}관문
           </p>
           <div className="mt-1.5 w-full max-w-[165px] h-1.5 bg-white/25 rounded-[2px] overflow-hidden">
@@ -133,15 +107,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </div>
         </div>
 
-        <span className="h-8 inline-flex items-center gap-1 text-xs font-black bg-amber-400 text-slate-900 px-3 rounded-[3px] shadow-2xs group-hover:bg-amber-300 active:scale-95 transition shrink-0 whitespace-nowrap leading-none">
+        <span className="h-8 w-[82px] inline-flex items-center justify-center gap-1 text-xs font-black bg-amber-400 text-slate-900 rounded-[3px] shadow-2xs group-hover:bg-amber-300 active:scale-95 transition shrink-0 whitespace-nowrap leading-none">
           <span>{recentActive ? '이어하기' : '시작하기'}</span>
-          <Play className="w-3 h-3 fill-slate-900" />
+          <Play className="w-3 h-3 fill-slate-900 shrink-0" />
         </span>
       </section>
 
-      {/* 2. 8대 지식 영역 선택 4x2 그리드 (Fixed 64px, minimal 4px gap, 3% corners) */}
+      {/* 2. 8대 지식 영역 선택 4x2 그리드 (Fixed 60px, ultra-tight 3px gap) */}
       <section aria-label="지식 분야 선택">
-        <div className="grid grid-cols-4 gap-1 w-full">
+        <div className="grid grid-cols-4 gap-[3px] w-full">
           {CATEGORIES_REGISTRY.map((cat) => {
             const prog = saveData.categoryProgress[cat.id];
             const lvl = prog?.currentLevel || 1;
@@ -155,7 +129,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   sounds.playKey();
                   onSelectCategory(cat.id);
                 }}
-                className={`h-[64px] flex flex-col items-center justify-center p-1 rounded-[3px] border transition-all duration-150 relative cursor-pointer active:scale-95 overflow-hidden ${
+                className={`h-[60px] flex flex-col items-center justify-center p-0.5 rounded-[3px] border transition-all duration-150 relative cursor-pointer active:scale-95 overflow-hidden ${
                   isSelected
                     ? 'bg-sky-50/40 border-[#0288d1] ring-1 ring-[#0288d1]'
                     : 'bg-white border-slate-200 hover:border-sky-300'
@@ -179,65 +153,54 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
       </section>
 
-      {/* 3. 학습 완료 어휘 & 연속 도전 요약 바 (Fixed 42px, 3% corners) */}
+      {/* 3. 학습 완료 어휘 & 연속 도전 요약 바 (2 equal columns, Fixed 38px) */}
       <section
         aria-label="나의 학습 요약"
         onClick={() => {
           sounds.playKey();
           onNavigateTab('MY');
         }}
-        className="w-full h-[42px] bg-white rounded-[3px] px-2.5 border border-slate-200 flex items-center justify-between cursor-pointer hover:border-sky-300 transition overflow-hidden"
+        className="w-full h-[38px] bg-white rounded-[3px] px-2 border border-slate-200 grid grid-cols-2 divide-x divide-slate-200 items-center cursor-pointer hover:border-sky-300 transition overflow-hidden"
       >
-        <div className="flex items-center gap-1.5 flex-1 min-w-0">
-          <div className="w-7 h-7 rounded-[3px] bg-sky-50 flex items-center justify-center shrink-0 p-1">
+        <div className="flex items-center gap-1.5 min-w-0 pr-2">
+          <div className="w-6 h-6 rounded-[3px] bg-sky-50 flex items-center justify-center shrink-0 p-0.5">
             <img src="/assets/icons/vocab-book.png" alt="" className="w-full h-full object-contain" />
           </div>
-          <div className="min-w-0">
-            <span className="text-[9.5px] font-bold text-slate-500 block leading-none whitespace-nowrap">
-              학습 완료 어휘
+          <div className="flex items-baseline justify-between flex-1 min-w-0 gap-1">
+            <span className="text-[10.5px] font-bold text-slate-500 leading-none whitespace-nowrap">
+              학습 어휘
             </span>
-            <span className="text-[13px] font-black text-slate-900 font-mono leading-tight block truncate">
+            <span className="text-[13px] font-black text-slate-900 font-mono leading-none truncate">
               {learnedWordsCount.toLocaleString()}개
             </span>
           </div>
         </div>
 
-        <div className="w-px h-6 bg-slate-200 mx-1.5 shrink-0" />
-
-        <div className="flex items-center gap-1.5 flex-1 min-w-0 pl-0.5">
-          <div className="w-7 h-7 rounded-[3px] bg-amber-50 flex items-center justify-center shrink-0 p-1">
+        <div className="flex items-center gap-1.5 min-w-0 pl-2">
+          <div className="w-6 h-6 rounded-[3px] bg-amber-50 flex items-center justify-center shrink-0 p-0.5">
             <img src="/assets/icons/streak-flame.png" alt="" className="w-full h-full object-contain" />
           </div>
-          <div className="min-w-0">
-            <span className="text-[9.5px] font-bold text-slate-500 block leading-none whitespace-nowrap">
+          <div className="flex items-baseline justify-between flex-1 min-w-0 gap-1">
+            <span className="text-[10.5px] font-bold text-slate-500 leading-none whitespace-nowrap">
               연속 도전
             </span>
-            <span className="text-[13px] font-black text-slate-900 font-mono leading-tight block truncate">
+            <span className="text-[13px] font-black text-slate-900 font-mono leading-none truncate">
               {streakDays}일째
             </span>
           </div>
         </div>
       </section>
 
-      {/* 4. 난이도 선택 3단 카드: 초급 / 중급 / 고급 (Fixed 76px, minimal 4px gap, 3% corners) */}
-      <section aria-label="낱말퀴즈 난이도 설정" className="space-y-0.5">
-        <div className="flex items-center justify-between px-0.5 h-4">
-          <h3 className="text-[11px] font-black text-slate-700 leading-none truncate">
-            {activeCatMeta.name} 난이도 선택 · 10단계 240관문
-          </h3>
-          <span className="text-[10px] font-bold text-sky-700 leading-none whitespace-nowrap shrink-0">
-            현재 Lv.{activeLevel}
-          </span>
-        </div>
-
-        <div className="grid grid-cols-3 gap-1">
+      {/* 4. 난이도 선택 3단 카드: 초급 / 중급 / 고급 (3 equal columns, Fixed 66px, 3px gap) */}
+      <section aria-label="낱말퀴즈 난이도 설정">
+        <div className="grid grid-cols-3 gap-[3px]">
           <button
             type="button"
             onClick={() => {
               sounds.playKey();
               onSelectDifficultyTier(1);
             }}
-            className={`h-[74px] text-left rounded-[3px] p-1.5 border transition cursor-pointer active:scale-95 overflow-hidden flex flex-col justify-between ${
+            className={`h-[66px] text-left rounded-[3px] p-1.5 border transition cursor-pointer active:scale-95 overflow-hidden flex flex-col justify-between ${
               activeLevel <= 3
                 ? 'bg-emerald-50 border-emerald-500 ring-1 ring-emerald-400'
                 : 'bg-emerald-50/50 border-emerald-200 hover:border-emerald-300'
@@ -266,7 +229,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               sounds.playKey();
               onSelectDifficultyTier(4);
             }}
-            className={`h-[74px] text-left rounded-[3px] p-1.5 border transition cursor-pointer active:scale-95 overflow-hidden flex flex-col justify-between ${
+            className={`h-[66px] text-left rounded-[3px] p-1.5 border transition cursor-pointer active:scale-95 overflow-hidden flex flex-col justify-between ${
               activeLevel >= 4 && activeLevel <= 7
                 ? 'bg-sky-50 border-[#0288d1] ring-1 ring-sky-400'
                 : 'bg-sky-50/50 border-sky-200 hover:border-sky-300'
@@ -295,7 +258,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               sounds.playKey();
               onSelectDifficultyTier(8);
             }}
-            className={`h-[74px] text-left rounded-[3px] p-1.5 border transition cursor-pointer active:scale-95 overflow-hidden flex flex-col justify-between ${
+            className={`h-[66px] text-left rounded-[3px] p-1.5 border transition cursor-pointer active:scale-95 overflow-hidden flex flex-col justify-between ${
               activeLevel >= 8
                 ? 'bg-violet-50 border-violet-500 ring-1 ring-violet-400'
                 : 'bg-violet-50/50 border-violet-200 hover:border-violet-300'
@@ -320,7 +283,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
       </section>
 
-      {/* 5. 오늘의 낱말퍼즐 (Fixed 54px banner + 30px footer, 3% corners) */}
+      {/* 5. 오늘의 낱말퍼즐 (Fixed 48px banner + 28px footer, uniform 82px right CTA) */}
       <section
         aria-label="오늘의 낱말퍼즐"
         onClick={() => {
@@ -329,40 +292,40 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         }}
         className="w-full rounded-[3px] overflow-hidden border border-sky-200 bg-white cursor-pointer group"
       >
-        <div className="h-[54px] bg-gradient-to-r from-[#0277bd] via-[#039be5] to-[#26c6da] px-2.5 text-white flex items-center justify-between gap-2 overflow-hidden">
-          <div className="min-w-0">
-            <span className="inline-flex items-center px-1.5 py-0.5 rounded-[2px] bg-gradient-to-r from-orange-500 to-amber-500 text-white text-[9.5px] font-black leading-none whitespace-nowrap">
-              🔥 {streakDays}일 연속
+        <div className="h-[48px] bg-gradient-to-r from-[#0277bd] via-[#039be5] to-[#26c6da] px-2 text-white flex items-center justify-between gap-2 overflow-hidden">
+          <div className="min-w-0 flex items-center gap-1.5">
+            <span className="inline-flex items-center px-1.5 py-0.5 rounded-[2px] bg-gradient-to-r from-orange-500 to-amber-500 text-white text-[9.5px] font-black leading-none whitespace-nowrap shrink-0">
+              🔥 {streakDays}일
             </span>
-            <h3 className="text-[14.5px] font-black tracking-tight mt-1 leading-none truncate whitespace-nowrap">
+            <h3 className="text-[14px] font-black tracking-tight leading-none truncate whitespace-nowrap">
               오늘의 낱말퍼즐
             </h3>
           </div>
           <img
             src="/assets/icons/daily-puzzle-board.png"
             alt="오늘의 퍼즐 보드"
-            className="w-11 h-11 object-contain drop-shadow-sm transform rotate-6 shrink-0"
+            className="w-10 h-10 object-contain drop-shadow-sm transform rotate-6 shrink-0"
           />
         </div>
 
-        <div className="h-[30px] px-2.5 bg-white flex items-center justify-between gap-2 overflow-hidden">
+        <div className="h-[28px] px-2 bg-white flex items-center justify-between gap-2 overflow-hidden">
           <span className="text-[11px] font-bold text-slate-700 truncate whitespace-nowrap">
             {isTodayCompleted ? '오늘의 도전 완료! 보상 지급됨 🎉' : `${todayKST} 도전 완료시 힌트 보상 🎁`}
           </span>
           {isTodayCompleted ? (
-            <span className="h-[22px] inline-flex items-center gap-0.5 px-2 rounded-[3px] bg-emerald-50 text-emerald-700 border border-emerald-300 text-[10.5px] font-black shrink-0 whitespace-nowrap leading-none">
+            <span className="h-[22px] w-[82px] inline-flex items-center justify-center gap-0.5 rounded-[3px] bg-emerald-50 text-emerald-700 border border-emerald-300 text-[10.5px] font-black shrink-0 whitespace-nowrap leading-none">
               <CheckCircle2 className="w-3 h-3" />
-              <span>완료</span>
+              <span>완료됨</span>
             </span>
           ) : (
-            <span className="h-[22px] inline-flex items-center px-2.5 rounded-[3px] bg-[#0288d1] group-hover:bg-[#0277bd] text-white text-[10.5px] font-black transition shrink-0 whitespace-nowrap leading-none">
+            <span className="h-[22px] w-[82px] inline-flex items-center justify-center rounded-[3px] bg-[#0288d1] group-hover:bg-[#0277bd] text-white text-[10.5px] font-black transition shrink-0 whitespace-nowrap leading-none">
               도전하기
             </span>
           )}
         </div>
       </section>
 
-      {/* 6. 오답노트 복습 퀴즈 (Fixed 54px banner + 30px footer, 3% corners) */}
+      {/* 6. 오답노트 복습 퀴즈 (Fixed 48px banner + 28px footer, uniform 82px right CTA) */}
       <section
         aria-label="오답노트 복습 퀴즈"
         onClick={() => {
@@ -371,16 +334,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         }}
         className="w-full rounded-[3px] overflow-hidden border border-amber-200 bg-white cursor-pointer group"
       >
-        <div className="h-[54px] bg-gradient-to-r from-[#d99326] via-[#e9b341] to-[#f4cc6a] px-2.5 text-white flex items-center justify-between gap-2 overflow-hidden">
+        <div className="h-[48px] bg-gradient-to-r from-[#d99326] via-[#e9b341] to-[#f4cc6a] px-2 text-white flex items-center justify-between gap-2 overflow-hidden">
           <div className="flex items-center gap-2 min-w-0">
             <img
               src="/assets/icons/review-notebook.png"
               alt="오답노트"
-              className="w-9 h-9 object-contain shrink-0"
+              className="w-8 h-8 object-contain shrink-0"
             />
             <div className="min-w-0">
               <div className="flex items-center gap-1">
-                <h3 className="text-[14.5px] font-black tracking-tight leading-none text-white truncate whitespace-nowrap">
+                <h3 className="text-[14px] font-black tracking-tight leading-none text-white truncate whitespace-nowrap">
                   오답노트 복습 퀴즈
                 </h3>
                 {wrongWordsCount > 0 && (
@@ -389,7 +352,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   </span>
                 )}
               </div>
-              <p className="text-[10px] text-amber-50 font-bold mt-1 leading-none truncate whitespace-nowrap">
+              <p className="text-[10px] text-amber-50 font-bold mt-0.5 leading-none truncate whitespace-nowrap">
                 틀렸거나 힌트를 쓴 단어를 집중 복습
               </p>
             </div>
@@ -398,37 +361,25 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <img
             src="/assets/icons/review-trophy.png"
             alt="복습 트로피"
-            className="w-9 h-9 object-contain shrink-0"
+            className="w-8 h-8 object-contain shrink-0"
           />
         </div>
 
-        <div className="h-[30px] px-2.5 bg-white flex items-center justify-between gap-2 overflow-hidden">
+        <div className="h-[28px] px-2 bg-white flex items-center justify-between gap-2 overflow-hidden">
           <span className="text-[11px] font-bold text-slate-700 truncate whitespace-nowrap">
             틀린 단어 다시 풀고 실력 업!
           </span>
-          <span className="h-[22px] inline-flex items-center gap-0.5 px-2.5 rounded-[3px] bg-amber-500 group-hover:bg-amber-600 text-white text-[10.5px] font-black transition shrink-0 whitespace-nowrap leading-none">
+          <span className="h-[22px] w-[82px] inline-flex items-center justify-center gap-0.5 rounded-[3px] bg-amber-500 group-hover:bg-amber-600 text-white text-[10.5px] font-black transition shrink-0 whitespace-nowrap leading-none">
             <span>복습하기</span>
             <ChevronRight className="w-3 h-3" />
           </span>
         </div>
       </section>
 
-      {/* 7. Invite & Share Button */}
-      <section aria-label="친구에게 앱 공유하기">
-        <button
-          type="button"
-          onClick={handleShareClick}
-          className="w-full h-8 bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 rounded-[3px] font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap leading-none"
-        >
-          <Share2 className="w-3.5 h-3.5 text-sky-600 shrink-0" />
-          <span>{copied ? '링크가 복사되었습니다!' : '친구에게 앱 공유하기'}</span>
-        </button>
-      </section>
-
-      {/* 8. Featured Knowledge Column (Rich Editorial Content) */}
+      {/* 7. Featured Knowledge Column (Rich Editorial Content for AdSense & Learning) */}
       <article
         aria-label="오늘의 추천 지식 칼럼"
-        className="w-full bg-white rounded-[3px] p-2.5 border border-slate-200 space-y-1.5 text-slate-800"
+        className="w-full bg-white rounded-[3px] p-2 border border-slate-200 space-y-1.5 text-slate-800"
       >
         <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-1">
           <div className="flex items-center gap-1 min-w-0">
@@ -447,18 +398,18 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
 
         <div>
-          <h3 className="text-[13.5px] font-black text-slate-900 leading-snug">
+          <h3 className="text-[13px] font-black text-slate-900 leading-snug">
             {featuredArticle.title}
           </h3>
-          <p className="text-[11.5px] text-slate-600 mt-0.5 leading-relaxed">
+          <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
             {featuredArticle.summary}
           </p>
         </div>
 
         <div className="space-y-1">
           {featuredArticle.sections.slice(0, 2).map((sec) => (
-            <div key={sec.heading} className="bg-slate-50 rounded-[3px] p-2 border border-slate-100">
-              <h4 className="text-xs font-black text-slate-800 mb-0.5">{sec.heading}</h4>
+            <div key={sec.heading} className="bg-slate-50 rounded-[3px] p-1.5 border border-slate-100">
+              <h4 className="text-[11.5px] font-black text-slate-800 mb-0.5">{sec.heading}</h4>
               <p className="text-[11px] text-slate-600 leading-relaxed">{sec.content}</p>
             </div>
           ))}
@@ -467,7 +418,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
           {featuredArticle.keyGlossary.slice(0, 4).map((g) => (
             <div key={g.term} className="p-1.5 rounded-[3px] bg-sky-50/50 border border-sky-100">
-              <div className="text-xs font-black text-sky-900">{g.term}</div>
+              <div className="text-[11.5px] font-black text-sky-900">{g.term}</div>
               <p className="text-[11px] text-slate-600 mt-0.5 leading-snug">{g.definition}</p>
             </div>
           ))}
@@ -493,18 +444,18 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
       </article>
 
-      {/* 9. 8대 지식 영역 백과 아카이브 */}
+      {/* 8. 8대 지식 영역 백과 아카이브 */}
       <section
         aria-label="8대 지식 영역 심층 학습 백과"
-        className="w-full bg-white rounded-[3px] p-2.5 border border-slate-200 space-y-1.5"
+        className="w-full bg-white rounded-[3px] p-2 border border-slate-200 space-y-1"
       >
         <div className="flex items-center justify-between border-b border-slate-100 pb-1">
           <h3 className="text-xs font-black text-slate-800">
             8대 지식 영역별 교양 백과 (2,480개 어휘)
           </h3>
-          <span className="text-[10px] text-slate-500 font-bold whitespace-nowrap">국립국어원 표준 기준</span>
+          <span className="text-[10px] text-slate-500 font-bold whitespace-nowrap">국립국어원 표준</span>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-[3px]">
           {CATEGORIES_REGISTRY.map((cat) => {
             const art = KNOWLEDGE_ARTICLES[cat.id];
             const slug = CATEGORY_ARTICLE_SLUGS[cat.id];
@@ -515,13 +466,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 className="block p-1.5 rounded-[3px] bg-slate-50 hover:bg-sky-50/70 border border-slate-200 hover:border-sky-300 transition group"
               >
                 <div className="flex items-center justify-between mb-0.5">
-                  <span className="text-xs font-black text-slate-900 group-hover:text-sky-700 flex items-center gap-1 truncate">
+                  <span className="text-[11.5px] font-black text-slate-900 group-hover:text-sky-700 flex items-center gap-1 truncate">
                     <img src={cat.iconImage} alt="" className="w-3.5 h-3.5 object-contain shrink-0" />
                     <span className="truncate">{cat.name} · {art.title}</span>
                   </span>
                   <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-sky-600 shrink-0" />
                 </div>
-                <p className="text-[11px] text-slate-600 leading-snug line-clamp-2">
+                <p className="text-[10.5px] text-slate-600 leading-snug line-clamp-2">
                   {art.summary}
                 </p>
               </a>
@@ -530,10 +481,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
       </section>
 
-      {/* 10. Learning Guide & FAQ */}
+      {/* 9. Learning Guide & FAQ */}
       <section
         aria-label="이용 안내 및 자주 묻는 질문"
-        className="w-full bg-white rounded-[3px] p-2.5 border border-slate-200 space-y-1.5"
+        className="w-full bg-white rounded-[3px] p-2 border border-slate-200 space-y-1"
       >
         <div className="flex items-center justify-between border-b border-slate-100 pb-1">
           <h3 className="text-xs font-black text-slate-800 flex items-center gap-1">
@@ -546,7 +497,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
 
         <div className="space-y-1 text-[11px] text-slate-600 leading-relaxed">
-          <div className="p-2 rounded-[3px] bg-slate-50 border border-slate-100">
+          <div className="p-1.5 rounded-[3px] bg-slate-50 border border-slate-100">
             <h4 className="font-black text-slate-800 mb-0.5">
               Q. 초급·중급·고급 난이도는 어떻게 구성되어 있나요?
             </h4>
@@ -554,7 +505,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               Level 1~3(초급)은 8×8 격자에서 판당 10단어, Level 4~7(중급)은 10×10 격자에서 15단어, Level 8~10(고급)은 12×12 격자에서 20단어가 출제되어 총 240개 관문을 단계별로 정복할 수 있습니다.
             </p>
           </div>
-          <div className="p-2 rounded-[3px] bg-slate-50 border border-slate-100">
+          <div className="p-1.5 rounded-[3px] bg-slate-50 border border-slate-100">
             <h4 className="font-black text-slate-800 mb-0.5">
               Q. 가로·세로가 겹치는 칸에서는 어떻게 힌트를 바꾸나요?
             </h4>

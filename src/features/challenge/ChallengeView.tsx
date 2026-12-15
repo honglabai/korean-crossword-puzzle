@@ -173,10 +173,10 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({
     };
   }, []);
 
-  // Dynamically cap crossword board max-width on mobile so Fixed Header (52) + Clue (82) + Board + Square-Key Keyboard (156) + BottomNav (48) fit together on 1 screen!
+  // Dynamically cap crossword board max-width on mobile so Fixed Header (42) + Clue (76) + Board + Square-Key Keyboard (152) + BottomNav (46) fit together with ZERO dead gaps!
   const boardMaxWidthPx = useMemo(() => {
-    const reserved = useSystemKeyboard ? 168 : 346;
-    return Math.max(220, Math.min(460, Math.floor(vpHeight - reserved)));
+    const reserved = useSystemKeyboard ? 152 : 322;
+    return Math.max(220, Math.min(440, Math.floor(vpHeight - reserved)));
   }, [vpHeight, useSystemKeyboard]);
 
   // Theme
@@ -818,12 +818,12 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({
 
   return (
     <>
-      <main className="max-w-6xl mx-auto px-1 sm:px-2 pt-0.5 pb-14 w-full">
+      <main className="max-w-5xl mx-auto px-1 sm:px-2 pt-[2px] pb-14 w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-1 sm:gap-2 items-start w-full">
-          {/* Primary Gameplay Viewport Frame: Clue + Square-Cell Board + Square-Key Keyboard fit simultaneously on 1 screen with minimal gaps */}
-          <div className="lg:col-span-7 flex flex-col items-center w-full gap-[3px]">
-            {/* 1. Sticky Top Clue Card (docked cleanly under 52px fixed top header) */}
-            <div className="w-full sticky top-[52px] z-30 bg-slate-50/95">
+          {/* Unified Flush Gameplay Column (Clue + Board + Keyboard aligned to identical edges with zero dead gaps) */}
+          <div className="lg:col-span-7 w-full max-w-[440px] mx-auto flex flex-col items-center gap-[2px]">
+            {/* 1. Sticky Top Clue Card (docked cleanly under 42px fixed top header) */}
+            <div className="w-full sticky top-[42px] z-30 bg-slate-50">
               <ActiveClueCard
                 activeWord={activeWord}
                 activeDirection={activeDirection}

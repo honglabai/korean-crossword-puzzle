@@ -345,6 +345,7 @@ export function App() {
           }}
           onOpenCategoryModal={() => setIsCategoryModalOpen(true)}
           onOpenInstallModal={() => setIsInstallModalOpen(true)}
+          onShareApp={() => {}}
           onOpenDailyChallenge={() => setIsDailyModalOpen(true)}
           onOpenSettings={() => {
             setMySubTab('SETTINGS');

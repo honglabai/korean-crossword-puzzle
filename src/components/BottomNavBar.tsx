@@ -43,9 +43,9 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
   return (
     <nav
       aria-label="하단 기본 메뉴"
-      className="fixed bottom-0 left-0 right-0 z-40 h-[48px] bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-1px_8px_rgba(15,23,42,0.06)] safe-area-bottom"
+      className="fixed bottom-0 left-0 right-0 z-40 h-[46px] bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-1px_8px_rgba(15,23,42,0.06)] safe-area-bottom"
     >
-      <div className="max-w-lg mx-auto h-full flex items-center justify-around px-0.5 gap-0.5">
+      <div className="max-w-xl mx-auto h-full grid grid-cols-4 gap-[2px] px-1">
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id;
           const Icon = tab.icon;
@@ -58,14 +58,14 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
                 sounds.playKey();
                 onTabChange(tab.id);
               }}
-              className={`flex-1 h-full flex flex-col items-center justify-center relative cursor-pointer overflow-hidden rounded-[3px] ${
+              className={`w-full h-full flex flex-col items-center justify-center relative cursor-pointer overflow-hidden rounded-[3px] ${
                 isActive
                   ? 'text-[#0288d1] font-black bg-sky-50/50'
                   : 'text-slate-500 hover:text-slate-800 font-bold'
               }`}
             >
               {isActive && (
-                <span className="absolute top-0 left-2 right-2 h-[2.5px] bg-[#0288d1]" />
+                <span className="absolute top-0 left-1 right-1 h-[2.5px] bg-[#0288d1]" />
               )}
 
               <div className="relative flex items-center justify-center">
