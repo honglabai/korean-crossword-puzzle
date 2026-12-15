@@ -116,16 +116,16 @@ export const CrosswordBoard: React.FC<CrosswordBoardProps> = ({
     }
   };
 
-  // Responsive font size scaling with Large Font Mode support - Maximized for readability
+  // Maximized character font size inside every crossword cell for crisp legibility
   const getLetterFontSize = () => {
     if (isLargeFont) {
-      if (size <= 8) return 'text-2xl sm:text-4xl font-black';
-      if (size <= 10) return 'text-xl sm:text-3xl font-black';
-      return 'text-lg sm:text-2xl font-black';
+      if (size <= 8) return 'text-[26px] sm:text-4xl font-black leading-none';
+      if (size <= 10) return 'text-[22px] sm:text-3xl font-black leading-none';
+      return 'text-[19px] sm:text-2xl font-black leading-none';
     }
-    if (size <= 8) return 'text-xl sm:text-3xl font-black';
-    if (size <= 10) return 'text-lg sm:text-2xl font-black';
-    return 'text-base sm:text-xl font-black';
+    if (size <= 8) return 'text-[24px] sm:text-4xl font-black leading-none';
+    if (size <= 10) return 'text-[20px] sm:text-3xl font-black leading-none';
+    return 'text-[17px] sm:text-2xl font-black leading-none';
   };
 
   const getNumberFontSize = (text?: string) => {
@@ -144,24 +144,17 @@ export const CrosswordBoard: React.FC<CrosswordBoardProps> = ({
 
   const getInputPixelFontSize = () => {
     if (isLargeFont) {
-      return size <= 8 ? '34px' : size <= 10 ? '28px' : '24px';
+      return size <= 8 ? '32px' : size <= 10 ? '26px' : '22px';
     }
-    return size <= 8 ? '30px' : size <= 10 ? '24px' : '20px';
+    return size <= 8 ? '28px' : size <= 10 ? '23px' : '19px';
   };
 
   return (
     <div className="relative flex flex-col items-center select-none w-full touch-manipulation">
-      {/* 
-        Main Board Box:
-        - Outer bulky boxes/margins removed so grid cells reach the left & right edges
-        - Integrated seamlessly as the top section of the play container
-      */}
-      <div
-        className="relative w-full aspect-square p-1 sm:p-2 bg-slate-950/70 transition-colors duration-200"
-      >
+      <div className="relative w-full aspect-square p-[2px] bg-slate-900 rounded-lg overflow-hidden transition-colors duration-200">
         {/* Dynamic NxN Grid Cells */}
         <div
-          className="grid gap-[1px] sm:gap-[1.5px] w-full h-full p-0.5 rounded-lg sm:rounded-xl overflow-hidden bg-slate-700/40"
+          className="grid gap-[1px] w-full h-full bg-slate-800/80"
           style={{
             gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`,
             gridTemplateRows: `repeat(${size}, minmax(0, 1fr))`,

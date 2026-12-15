@@ -173,12 +173,12 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({
     };
   }, []);
 
-  // Dynamically cap crossword board max-width on mobile so Clue Card + Board + Keyboard fit together in 1 viewport
+  // Dynamically cap crossword board max-width on mobile so Header (36) + Clue (66) + Board + Keyboard (166) + BottomNav (50) fit together in 1 viewport!
   const boardMaxWidthPx = useMemo(() => {
-    // Compact header (~44px) + Clue card (~78px) + Keyboard (~186px) + Bottom nav (~60px) + padding (~24px) = ~392px
-    // When OS system keyboard is open, visualViewport already excludes OS keyboard, so overhead is ~170px
-    const reserved = useSystemKeyboard ? 175 : 378;
-    return Math.max(230, Math.min(480, Math.floor(vpHeight - reserved)));
+    // Minimal vertical overhead = 36 + 66 + 166 + 50 + 8 (tight gaps) = 326px
+    // When OS system keyboard is open, visualViewport excludes OS keyboard, so overhead is ~145px
+    const reserved = useSystemKeyboard ? 145 : 326;
+    return Math.max(240, Math.min(500, Math.floor(vpHeight - reserved)));
   }, [vpHeight, useSystemKeyboard]);
 
   // Theme
@@ -820,12 +820,12 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({
 
   return (
     <>
-      <main className="max-w-6xl mx-auto px-1.5 sm:px-4 pt-1.5 pb-20 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-2 sm:gap-4 items-start w-full">
-          {/* Primary Gameplay Viewport Frame (Clue + Board + Keyboard always visible together like Screenshot 2) */}
-          <div className="lg:col-span-7 flex flex-col items-center w-full gap-1.5 sm:gap-2.5">
-            {/* 1. Sticky Top Clue Card */}
-            <div className="w-full sticky top-0 z-30 bg-slate-50/95 backdrop-blur-xs pt-0.5 pb-0.5">
+      <main className="max-w-6xl mx-auto px-1 sm:px-3 pt-1 pb-16 w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-1.5 sm:gap-3 items-start w-full">
+          {/* Primary Gameplay Viewport Frame: Clue + Board + Keyboard fit simultaneously on 1 screen with minimal gaps */}
+          <div className="lg:col-span-7 flex flex-col items-center w-full gap-1">
+            {/* 1. Sticky Top Clue Card (Fixed 66px height) */}
+            <div className="w-full sticky top-0 z-30 bg-slate-50/95">
               <ActiveClueCard
                 activeWord={activeWord}
                 activeDirection={activeDirection}
@@ -862,8 +862,8 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({
               />
             </div>
 
-            {/* 2. Viewport-Fitted Crossword Grid */}
-            <div className="w-full bg-white rounded-2xl border border-slate-200/90 shadow-xs p-1.5 sm:p-3 flex flex-col items-center">
+            {/* 2. Zero-Padding Viewport-Fitted Crossword Grid */}
+            <div className="w-full flex items-center justify-center">
               <div
                 className="w-full mx-auto transition-[max-width] duration-150"
                 style={{ maxWidth: `${boardMaxWidthPx}px` }}
@@ -892,7 +892,7 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({
               </div>
             </div>
 
-            {/* 3. Built-in Screenshot-2 Korean 2-Bulsik Keyboard (Always visible right under board) */}
+            {/* 3. Built-in Tight Korean 2-Bulsik Keyboard (Always visible directly under board) */}
             <div className="w-full">
               <VirtualHangulKeypad
                 currentCellChar={selectedCell ? userGrid[selectedCell.row]?.[selectedCell.col] || '' : ''}
@@ -912,8 +912,8 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({
               />
             </div>
 
-            {/* 4. Secondary Controls & Level Switcher (below keyboard) */}
-            <div className="w-full bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-2.5 sm:p-3 space-y-2.5">
+            {/* 4. Secondary Controls & Level Switcher (below keyboard on scroll) */}
+            <div className="w-full bg-white rounded-xl border border-slate-200/80 shadow-2xs p-2 space-y-2 mt-1">
               <GameControls
                 hintBalance={hintBalance}
                 onRequestHint={() => setIsChosungModalOpen(true)}
