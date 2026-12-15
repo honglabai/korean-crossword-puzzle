@@ -81,7 +81,7 @@ export const CategoryLevelBar: React.FC<CategoryLevelBarProps> = ({
               }`}
             >
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className="text-base sm:text-lg shrink-0">{catMeta.icon}</span>
+                <img src={catMeta.iconImage} alt={catMeta.name} className="w-5 h-5 object-contain shrink-0" />
                 <div className="text-left min-w-0 truncate">
                   <div className="text-[10px] text-slate-400 font-bold leading-none">분야</div>
                   <div className="leading-tight font-black truncate">{catMeta.name}</div>

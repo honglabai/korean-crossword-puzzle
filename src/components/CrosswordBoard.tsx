@@ -15,6 +15,7 @@ interface CrosswordBoardProps {
   wrongCells: Set<string>;
   revealedChosungs: Set<string>;
   isLargeFont?: boolean;
+  useSystemKeyboard?: boolean;
   onCellClick: (row: number, col: number) => void;
   onCellInput: (row: number, col: number, char: string) => void;
   onCellBackspace: (row: number, col: number) => void;
@@ -32,6 +33,7 @@ export const CrosswordBoard: React.FC<CrosswordBoardProps> = ({
   wrongCells,
   revealedChosungs,
   isLargeFont = false,
+  useSystemKeyboard = false,
   onCellClick,
   onCellInput,
   onCellBackspace,
@@ -179,7 +181,7 @@ export const CrosswordBoard: React.FC<CrosswordBoardProps> = ({
                 return (
                   <div
                     key={cellKey}
-                    className="w-full h-full bg-slate-900/50 backdrop-blur-[2px] transition-colors rounded-[4px] sm:rounded-[6px] border border-white/5"
+                    className="w-full h-full bg-[#1e293b] transition-colors rounded-[4px] sm:rounded-[6px] border border-slate-800/80"
                   />
                 );
               }
@@ -199,8 +201,8 @@ export const CrosswordBoard: React.FC<CrosswordBoardProps> = ({
                 } else if (isCharIncorrect) {
                   cellStyle = 'bg-rose-50 text-rose-700 border-2 border-rose-400 ring-2 ring-rose-400 shadow-md scale-[1.03] z-20';
                 } else {
-                  // User requested: warm light beige so cell never turns dark/grayish like black inactive cells
-                  cellStyle = 'bg-[#fef3c7] text-slate-900 border-2 border-amber-400 ring-2 ring-amber-300 shadow-md scale-[1.03] z-20';
+                  // Warm light beige active cell with crisp blue focus ring (matches Screenshot 2)
+                  cellStyle = 'bg-[#fef3c7] text-slate-900 border-2 border-[#1a73e8] ring-2 ring-sky-200 shadow-md scale-[1.03] z-20';
                 }
               } else if (isCharCorrect) {
                 cellStyle = 'bg-emerald-50/95 text-emerald-800 border border-emerald-300 shadow-2xs hover:bg-emerald-100/70';
@@ -292,7 +294,7 @@ export const CrosswordBoard: React.FC<CrosswordBoardProps> = ({
                           e.stopPropagation();
                           onCellClick(r, c);
                         }}
-                        inputMode="text"
+                        inputMode={useSystemKeyboard ? 'text' : 'none'}
                         autoComplete="off"
                         autoCapitalize="off"
                         autoCorrect="off"

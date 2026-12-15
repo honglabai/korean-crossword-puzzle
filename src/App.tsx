@@ -13,10 +13,14 @@ import {
   saveUserSaveData,
   processDailyAttendance,
   isCategoryMasterEligible,
+  clearActiveGame,
+  getKSTDateString,
   ALL_CATEGORIES,
 } from './services/storageService';
 import { getDailyBoard } from './services/dailyService';
 import { UserSaveData, FontSizeSetting } from './types/progress';
+import { KnowledgeSubTab } from './features/learning/KnowledgeHubView';
+import { BarChart3, Settings } from 'lucide-react';
 import { sounds } from './utils/audio';
 
 // Code-split tabs and modals loaded lazily on demand
@@ -82,17 +86,16 @@ const getInitialTab = (): TabType => {
   if (typeof window !== 'undefined') {
     const params = new URLSearchParams(window.location.search);
     const tabParam = params.get('tab')?.toUpperCase();
-    const VALID_TABS: TabType[] = ['HOME', 'CHALLENGE', 'KNOWLEDGE', 'RECORDS', 'SETTINGS'];
+    const VALID_TABS: TabType[] = ['HOME', 'CHALLENGE', 'KNOWLEDGE', 'MY'];
     if (tabParam && VALID_TABS.includes(tabParam as TabType)) {
       return tabParam as TabType;
     }
-    if (tabParam === 'MYPAGE') return 'SETTINGS';
+    if (tabParam === 'MYPAGE' || tabParam === 'SETTINGS' || tabParam === 'RECORDS') return 'MY';
     if (tabParam === 'WORDBOOK') return 'KNOWLEDGE';
 
     const hash = window.location.hash.toLowerCase();
     if (hash.includes('knowledge') || hash.includes('wordbook')) return 'KNOWLEDGE';
-    if (hash.includes('record')) return 'RECORDS';
-    if (hash.includes('mypage') || hash.includes('setting')) return 'SETTINGS';
+    if (hash.includes('record') || hash.includes('mypage') || hash.includes('setting')) return 'MY';
     if (hash.includes('challenge') || hash.includes('play')) return 'CHALLENGE';
   }
   return 'HOME';
@@ -126,8 +129,17 @@ export function App() {
   const boardRecords = saveData.records;
   const solvedWordTerms = useMemo(() => new Set(saveData.solvedWordTerms), [saveData.solvedWordTerms]);
 
-  // Active Tab
+  // Active Tab & Sub-tabs
   const [activeTab, setActiveTab] = useState<TabType>(getInitialTab);
+  const [knowledgeSubTab, setKnowledgeSubTab] = useState<KnowledgeSubTab>('ARTICLES');
+  const [mySubTab, setMySubTab] = useState<'RECORDS' | 'SETTINGS'>('RECORDS');
+
+  const todayKST = getKSTDateString();
+  const isTodayCompleted = Boolean(saveData.dailyChallenge?.completedDates?.includes(todayKST));
+  const wrongWordsCount = useMemo(
+    () => saveData.wrongWords?.filter((w) => !w.mastered).length || 0,
+    [saveData.wrongWords]
+  );
 
   // Custom Daily Board
   const [customDailyBoard, setCustomDailyBoard] = useState<BoardData | null>(null);
@@ -184,6 +196,45 @@ export function App() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     [handleSelectCategory]
+  );
+
+  // Jump straight to a difficulty tier (초급=1, 중급=4, 고급=8)
+  const handleSelectDifficultyTier = useCallback(
+    (targetLevel: number) => {
+      sounds.playKey();
+      setCustomDailyBoard(null);
+      clearActiveGame(selectedCategory);
+      setSaveData((prev) => {
+        const catProg = prev.categoryProgress[selectedCategory] || {
+          currentLevel: 1,
+          clearCountInLevel: 0,
+          levelClears: {},
+          maxUnlockedLevel: 1,
+          isTested: false,
+          totalClearedBoards: 0,
+        };
+        const nextActiveGames = { ...prev.activeGames };
+        delete nextActiveGames[selectedCategory];
+        const next: UserSaveData = {
+          ...prev,
+          activeGames: nextActiveGames,
+          categoryProgress: {
+            ...prev.categoryProgress,
+            [selectedCategory]: {
+              ...catProg,
+              currentLevel: targetLevel,
+              maxUnlockedLevel: Math.max(catProg.maxUnlockedLevel, targetLevel),
+              clearCountInLevel: catProg.levelClears?.[targetLevel] || 0,
+            },
+          },
+        };
+        saveUserSaveData(next);
+        return next;
+      });
+      setActiveTab('CHALLENGE');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [selectedCategory]
   );
 
   const handleStartDailyChallenge = useCallback(() => {
@@ -286,12 +337,24 @@ export function App() {
           selectedCategory={selectedCategory}
           elapsedSeconds={elapsedSeconds}
           isTimerRunning={isTimerRunning}
+          isCompactChallenge={activeTab === 'CHALLENGE'}
+          hasUnreadDaily={!isTodayCompleted}
           onOpenTest={() => {
             setActiveTab('CHALLENGE');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
           onOpenCategoryModal={() => setIsCategoryModalOpen(true)}
           onOpenInstallModal={() => setIsInstallModalOpen(true)}
+          onOpenDailyChallenge={() => setIsDailyModalOpen(true)}
+          onOpenSettings={() => {
+            setMySubTab('SETTINGS');
+            setActiveTab('MY');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          onGoHome={() => {
+            setActiveTab('HOME');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
         />
 
         {/* TAB 1: HOME */}
@@ -303,9 +366,17 @@ export function App() {
               setActiveTab('CHALLENGE');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
+            onSelectDifficultyTier={handleSelectDifficultyTier}
             onResumeGame={(cat) => handleResumeGame(cat)}
             onOpenDailyChallenge={() => setIsDailyModalOpen(true)}
+            onOpenWrongWordsReview={() => {
+              setKnowledgeSubTab('WRONG_WORDS');
+              setActiveTab('KNOWLEDGE');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
             onNavigateTab={(tab) => {
+              if (tab === 'KNOWLEDGE') setKnowledgeSubTab('ARTICLES');
+              if (tab === 'MY') setMySubTab('RECORDS');
               setActiveTab(tab);
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
@@ -343,6 +414,7 @@ export function App() {
               solvedWordTerms={solvedWordTerms}
               onSelectCategory={handleSelectCategory}
               wrongWords={saveData.wrongWords}
+              initialSubTab={knowledgeSubTab}
               onMarkMastered={(term) => {
                 handleUpdateSaveData((prev) => ({
                   ...prev,
@@ -361,97 +433,133 @@ export function App() {
           </Suspense>
         )}
 
-        {/* TAB 4: RECORDS */}
-        {activeTab === 'RECORDS' && (
-          <Suspense fallback={<div className="p-8 text-center text-slate-600 font-bold">학습 기록을 불러오는 중입니다...</div>}>
-            <RecordsView
-              selectedCategory={selectedCategory}
-              categoryProgressMap={saveData.categoryProgress}
-              boardRecords={boardRecords}
-              onSelectCategory={handleSelectCategory}
-              onGoToPlay={() => {
-                setActiveTab('CHALLENGE');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              onOpenCertificate={(cat) => handleOpenCertificate(cat)}
-            />
-          </Suspense>
-        )}
+        {/* TAB 4: MY (Records & Settings unified under 4th tab matching Screenshot 1) */}
+        {activeTab === 'MY' && (
+          <div className="w-full max-w-4xl mx-auto px-3.5 sm:px-4 pt-2 pb-10">
+            <div className="flex items-center justify-center p-1 bg-slate-200/70 rounded-2xl max-w-xs mx-auto mb-4">
+              <button
+                type="button"
+                onClick={() => {
+                  sounds.playKey();
+                  setMySubTab('RECORDS');
+                }}
+                className={`flex-1 py-2 px-3 rounded-xl text-xs font-black transition flex items-center justify-center gap-1.5 cursor-pointer ${
+                  mySubTab === 'RECORDS'
+                    ? 'bg-white text-[#0288d1] shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <BarChart3 className="w-4 h-4" />
+                <span>학습 기록 · 인증서</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  sounds.playKey();
+                  setMySubTab('SETTINGS');
+                }}
+                className={`flex-1 py-2 px-3 rounded-xl text-xs font-black transition flex items-center justify-center gap-1.5 cursor-pointer ${
+                  mySubTab === 'SETTINGS'
+                    ? 'bg-white text-[#0288d1] shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <Settings className="w-4 h-4" />
+                <span>환경 설정</span>
+              </button>
+            </div>
 
-        {/* TAB 5: SETTINGS */}
-        {activeTab === 'SETTINGS' && (
-          <Suspense fallback={<div className="p-8 text-center text-slate-600 font-bold">설정을 불러오는 중입니다...</div>}>
-            <MyPageView
-              currentLevel={currentLevel}
-              maxUnlockedLevel={maxUnlockedLevel}
-              hintBalance={saveData.hintBalance}
-              currentTheme={undefined as any}
-              isMuted={isMuted}
-              fontSize={saveData.settings.fontSize}
-              highContrast={saveData.settings.highContrast}
-              selectedCategory={selectedCategory}
-              categoryClears={currentCatProgress.levelClears}
-              totalClearedBoards={currentCatProgress.totalClearedBoards}
-              unlockedAchievementsCount={saveData.achievements.filter((a) => a.unlockedAt !== null).length}
-              totalAchievementsCount={saveData.achievements.length}
-              onSelectCategory={handleSelectCategory}
-              onSelectTheme={(themeId) => {
-                handleUpdateSaveData((prev) => ({
-                  ...prev,
-                  settings: { ...prev.settings, themeId },
-                }));
-              }}
-              onToggleSound={() => {
-                const nextMuted = !isMuted;
-                sounds.isMuted = nextMuted;
-                setIsMuted(nextMuted);
-                handleUpdateSaveData((prev) => ({
-                  ...prev,
-                  settings: { ...prev.settings, isMuted: nextMuted },
-                }));
-              }}
-              onChangeFontSize={handleChangeFontSize}
-              onToggleHighContrast={handleToggleHighContrast}
-              onOpenTest={() => {
-                setActiveTab('CHALLENGE');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              onOpenAdModal={() => {
-                handleUpdateSaveData((prev) => ({
-                  ...prev,
-                  hintBalance: prev.hintBalance + 5,
-                }));
-              }}
-              onOpenCertificate={() => handleOpenCertificate(selectedCategory)}
-              onOpenAchievements={() => setIsAchievementsModalOpen(true)}
-              onOpenInstallModal={() => setIsInstallModalOpen(true)}
-              onOpenPolicy={handleOpenPolicy}
-              onResetProgress={handleResetProgress}
-              onDataRestored={() => {
-                const refreshed = loadUserSaveData();
-                setSaveData(refreshed);
-              }}
-            />
-          </Suspense>
+            {mySubTab === 'RECORDS' ? (
+              <Suspense fallback={<div className="p-8 text-center text-slate-600 font-bold">학습 기록을 불러오는 중입니다...</div>}>
+                <RecordsView
+                  selectedCategory={selectedCategory}
+                  categoryProgressMap={saveData.categoryProgress}
+                  boardRecords={boardRecords}
+                  onSelectCategory={handleSelectCategory}
+                  onGoToPlay={() => {
+                    setActiveTab('CHALLENGE');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  onOpenCertificate={(cat) => handleOpenCertificate(cat)}
+                />
+              </Suspense>
+            ) : (
+              <Suspense fallback={<div className="p-8 text-center text-slate-600 font-bold">설정을 불러오는 중입니다...</div>}>
+                <MyPageView
+                  currentLevel={currentLevel}
+                  maxUnlockedLevel={maxUnlockedLevel}
+                  hintBalance={saveData.hintBalance}
+                  currentTheme={undefined as any}
+                  isMuted={isMuted}
+                  fontSize={saveData.settings.fontSize}
+                  highContrast={saveData.settings.highContrast}
+                  selectedCategory={selectedCategory}
+                  categoryClears={currentCatProgress.levelClears}
+                  totalClearedBoards={currentCatProgress.totalClearedBoards}
+                  unlockedAchievementsCount={saveData.achievements.filter((a) => a.unlockedAt !== null).length}
+                  totalAchievementsCount={saveData.achievements.length}
+                  onSelectCategory={handleSelectCategory}
+                  onSelectTheme={(themeId) => {
+                    handleUpdateSaveData((prev) => ({
+                      ...prev,
+                      settings: { ...prev.settings, themeId },
+                    }));
+                  }}
+                  onToggleSound={() => {
+                    const nextMuted = !isMuted;
+                    sounds.isMuted = nextMuted;
+                    setIsMuted(nextMuted);
+                    handleUpdateSaveData((prev) => ({
+                      ...prev,
+                      settings: { ...prev.settings, isMuted: nextMuted },
+                    }));
+                  }}
+                  onChangeFontSize={handleChangeFontSize}
+                  onToggleHighContrast={handleToggleHighContrast}
+                  onOpenTest={() => {
+                    setActiveTab('CHALLENGE');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  onOpenAdModal={() => {
+                    handleUpdateSaveData((prev) => ({
+                      ...prev,
+                      hintBalance: prev.hintBalance + 5,
+                    }));
+                  }}
+                  onOpenCertificate={() => handleOpenCertificate(selectedCategory)}
+                  onOpenAchievements={() => setIsAchievementsModalOpen(true)}
+                  onOpenInstallModal={() => setIsInstallModalOpen(true)}
+                  onOpenPolicy={handleOpenPolicy}
+                  onResetProgress={handleResetProgress}
+                  onDataRestored={() => {
+                    const refreshed = loadUserSaveData();
+                    setSaveData(refreshed);
+                  }}
+                />
+              </Suspense>
+            )}
+          </div>
         )}
 
         {/* Google AdSense Responsive Banner Slot */}
-        {activeTab !== 'KNOWLEDGE' && (
+        {activeTab !== 'KNOWLEDGE' && activeTab !== 'CHALLENGE' && (
           <AdBannerSlot slotId="crossword_bottom_banner" />
         )}
 
-        {/* Global Footer with Policy Links */}
-        <SiteFooter onOpenPolicy={handleOpenPolicy} />
+        {/* Global Footer with Policy Links (hidden during active puzzle screen for clean distraction-free viewport) */}
+        {activeTab !== 'CHALLENGE' && <SiteFooter onOpenPolicy={handleOpenPolicy} />}
       </div>
 
-      {/* Persistent Mobile Bottom Navigation Bar (5 Tabs) */}
+      {/* Persistent Mobile Bottom Navigation Bar (4 Tabs matching Screenshot 1) */}
       <BottomNavBar
         activeTab={activeTab}
         onTabChange={(tab) => {
+          if (tab === 'KNOWLEDGE') setKnowledgeSubTab('ARTICLES');
           setActiveTab(tab);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         unlockedLevel={maxUnlockedLevel}
+        wrongWordsCount={wrongWordsCount}
       />
 
       {/* Lazily loaded modals with Suspense */}

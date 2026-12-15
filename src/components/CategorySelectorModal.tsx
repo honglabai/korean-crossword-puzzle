@@ -77,9 +77,9 @@ export const CategorySelectorModal: React.FC<CategorySelectorModalProps> = ({
               >
                 {/* Icon box */}
                 <div
-                  className={`w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 shadow-xs transition group-hover:scale-105 bg-gradient-to-br ${meta.bgGradient} text-white`}
+                  className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-xs transition group-hover:scale-105 bg-slate-50 border border-slate-200/80 p-1.5"
                 >
-                  {meta.icon}
+                  <img src={meta.iconImage} alt={meta.name} className="w-full h-full object-contain" />
                 </div>
 
                 {/* Info */}

@@ -15,6 +15,7 @@ export interface CategoryMeta {
   name: string;
   fullName: string;
   icon: string;
+  iconImage: string;
   color: string;
   bgGradient: string;
   description: string;

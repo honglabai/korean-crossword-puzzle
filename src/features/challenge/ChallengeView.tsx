@@ -153,6 +153,34 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({
     return 0;
   });
 
+  // Keyboard mode & visualViewport height tracking so clue + board + keyboard always fit on screen
+  const [useSystemKeyboard, setUseSystemKeyboard] = useState<boolean>(false);
+  const [vpHeight, setVpHeight] = useState<number>(() =>
+    typeof window !== 'undefined' ? window.visualViewport?.height || window.innerHeight : 800
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const updateHeight = () => {
+      setVpHeight(window.visualViewport?.height || window.innerHeight);
+    };
+    updateHeight();
+    window.addEventListener('resize', updateHeight);
+    window.visualViewport?.addEventListener('resize', updateHeight);
+    return () => {
+      window.removeEventListener('resize', updateHeight);
+      window.visualViewport?.removeEventListener('resize', updateHeight);
+    };
+  }, []);
+
+  // Dynamically cap crossword board max-width on mobile so Clue Card + Board + Keyboard fit together in 1 viewport
+  const boardMaxWidthPx = useMemo(() => {
+    // Compact header (~44px) + Clue card (~78px) + Keyboard (~186px) + Bottom nav (~60px) + padding (~24px) = ~392px
+    // When OS system keyboard is open, visualViewport already excludes OS keyboard, so overhead is ~170px
+    const reserved = useSystemKeyboard ? 175 : 378;
+    return Math.max(230, Math.min(480, Math.floor(vpHeight - reserved)));
+  }, [vpHeight, useSystemKeyboard]);
+
   // Theme
   const levelThemeId = useMemo(() => getDefaultThemeForLevel(currentLevel), [currentLevel]);
   const currentTheme =
@@ -792,99 +820,80 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({
 
   return (
     <>
-      <CategoryLevelBar
-        selectedCategory={selectedCategory}
-        onSelectCategory={onSelectCategory}
-        onOpenCategoryModal={() => setIsCategoryModalOpen(true)}
-        currentLevel={currentLevel}
-        maxUnlockedLevel={maxUnlockedLevel}
-        levelClears={levelClears}
-        onSelectLevel={(lvl) => loadBoard(lvl, 1, selectedCategory)}
-      />
-
-      <main className="max-w-6xl mx-auto px-1 sm:px-4 py-2 w-full">
-        <ActiveClueCard
-          activeWord={activeWord}
-          activeDirection={activeDirection}
-          theme={currentTheme}
-          isCompleted={activeWord ? completedWordIds.has(activeWord.id) : false}
-          isIntersection={Boolean(
-            selectedCell &&
-            board.placedWords.filter((pw) => {
-              if (pw.direction === 'across') {
-                return pw.startRow === selectedCell.row && selectedCell.col >= pw.startCol && selectedCell.col < pw.startCol + pw.length;
-              } else {
-                return pw.startCol === selectedCell.col && selectedCell.row >= pw.startRow && selectedCell.row < pw.startRow + pw.length;
-              }
-            }).length > 1
-          )}
-          hintBalance={hintBalance}
-          isLargeFont={fontSize !== 'normal'}
-          selectedCategory={selectedCategory}
-          onRequestHint={() => setIsChosungModalOpen(true)}
-          onToggleDirection={handleToggleDirection}
-          onSelectDirection={handleSelectDirection}
-          onPrevWord={() => {
-            if (board.placedWords.length === 0) return;
-            const idx = board.placedWords.findIndex((w) => w.id === activeWordId);
-            const prevIdx = idx > 0 ? idx - 1 : board.placedWords.length - 1;
-            handleSelectWord(board.placedWords[prevIdx]);
-          }}
-          onNextWord={() => {
-            if (board.placedWords.length === 0) return;
-            const idx = board.placedWords.findIndex((w) => w.id === activeWordId);
-            const nextIdx = idx < board.placedWords.length - 1 ? idx + 1 : 0;
-            handleSelectWord(board.placedWords[nextIdx]);
-          }}
-        />
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 sm:gap-4 items-start w-full">
-          <div className="lg:col-span-7 flex flex-col items-center w-full px-0 sm:px-0">
-            <div className="w-full bg-white sm:rounded-2xl border-y sm:border border-slate-200 shadow-xs p-1.5 sm:p-4 mb-0 sm:mb-3">
-              <CrosswordBoard
-                board={board}
-                theme={currentTheme}
-                userGrid={userGrid}
+      <main className="max-w-6xl mx-auto px-1.5 sm:px-4 pt-1.5 pb-20 w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-2 sm:gap-4 items-start w-full">
+          {/* Primary Gameplay Viewport Frame (Clue + Board + Keyboard always visible together like Screenshot 2) */}
+          <div className="lg:col-span-7 flex flex-col items-center w-full gap-1.5 sm:gap-2.5">
+            {/* 1. Sticky Top Clue Card */}
+            <div className="w-full sticky top-0 z-30 bg-slate-50/95 backdrop-blur-xs pt-0.5 pb-0.5">
+              <ActiveClueCard
                 activeWord={activeWord}
                 activeDirection={activeDirection}
-                selectedCell={selectedCell}
-                wrongCells={wrongCells}
-                revealedChosungs={revealedChosungs}
+                theme={currentTheme}
+                isCompleted={activeWord ? completedWordIds.has(activeWord.id) : false}
+                isIntersection={Boolean(
+                  selectedCell &&
+                  board.placedWords.filter((pw) => {
+                    if (pw.direction === 'across') {
+                      return pw.startRow === selectedCell.row && selectedCell.col >= pw.startCol && selectedCell.col < pw.startCol + pw.length;
+                    } else {
+                      return pw.startCol === selectedCell.col && selectedCell.row >= pw.startRow && selectedCell.row < pw.startRow + pw.length;
+                    }
+                  }).length > 1
+                )}
+                hintBalance={hintBalance}
                 isLargeFont={fontSize !== 'normal'}
-                onCellClick={handleCellClick}
-                onCellInput={handleCellInput}
-                onCellBackspace={handleCellBackspace}
-                onNavigate={(dRow, dCol) => {
-                  if (!selectedCell) return;
-                  const nextR = Math.max(0, Math.min(board.size - 1, selectedCell.row + dRow));
-                  const nextC = Math.max(0, Math.min(board.size - 1, selectedCell.col + dCol));
-                  setSelectedCell({ row: nextR, col: nextC });
+                selectedCategory={selectedCategory}
+                onRequestHint={() => setIsChosungModalOpen(true)}
+                onToggleDirection={handleToggleDirection}
+                onSelectDirection={handleSelectDirection}
+                onPrevWord={() => {
+                  if (board.placedWords.length === 0) return;
+                  const idx = board.placedWords.findIndex((w) => w.id === activeWordId);
+                  const prevIdx = idx > 0 ? idx - 1 : board.placedWords.length - 1;
+                  handleSelectWord(board.placedWords[prevIdx]);
+                }}
+                onNextWord={() => {
+                  if (board.placedWords.length === 0) return;
+                  const idx = board.placedWords.findIndex((w) => w.id === activeWordId);
+                  const nextIdx = idx < board.placedWords.length - 1 ? idx + 1 : 0;
+                  handleSelectWord(board.placedWords[nextIdx]);
                 }}
               />
+            </div>
 
-              <div className="w-full mt-2 pt-2 border-t border-slate-100">
-                <GameControls
-                  hintBalance={hintBalance}
-                  onRequestHint={() => setIsChosungModalOpen(true)}
-                  onCheckWrong={handleCheckAnswers}
-                  onClearActiveWord={() => {
-                    if (!activeWord) return;
-                    const newGrid = userGrid.map((r) => [...r]);
-                    for (let i = 0; i < activeWord.length; i++) {
-                      const r = activeWord.direction === 'across' ? activeWord.startRow : activeWord.startRow + i;
-                      const c = activeWord.direction === 'across' ? activeWord.startCol + i : activeWord.startCol;
-                      newGrid[r][c] = '';
-                    }
-                    setUserGrid(newGrid);
-                    persistActiveSession(newGrid, revealedChosungs, selectedCell, activeWordId, activeDirection);
+            {/* 2. Viewport-Fitted Crossword Grid */}
+            <div className="w-full bg-white rounded-2xl border border-slate-200/90 shadow-xs p-1.5 sm:p-3 flex flex-col items-center">
+              <div
+                className="w-full mx-auto transition-[max-width] duration-150"
+                style={{ maxWidth: `${boardMaxWidthPx}px` }}
+              >
+                <CrosswordBoard
+                  board={board}
+                  theme={currentTheme}
+                  userGrid={userGrid}
+                  activeWord={activeWord}
+                  activeDirection={activeDirection}
+                  selectedCell={selectedCell}
+                  wrongCells={wrongCells}
+                  revealedChosungs={revealedChosungs}
+                  isLargeFont={fontSize !== 'normal'}
+                  useSystemKeyboard={useSystemKeyboard}
+                  onCellClick={handleCellClick}
+                  onCellInput={handleCellInput}
+                  onCellBackspace={handleCellBackspace}
+                  onNavigate={(dRow, dCol) => {
+                    if (!selectedCell) return;
+                    const nextR = Math.max(0, Math.min(board.size - 1, selectedCell.row + dRow));
+                    const nextC = Math.max(0, Math.min(board.size - 1, selectedCell.col + dCol));
+                    setSelectedCell({ row: nextR, col: nextC });
                   }}
-                  onResetBoard={handleResetBoard}
-                  onGenerateNewBoard={handleNewPuzzle}
                 />
               </div>
             </div>
 
-            <div className="w-full px-0 sm:px-0 mb-3">
+            {/* 3. Built-in Screenshot-2 Korean 2-Bulsik Keyboard (Always visible right under board) */}
+            <div className="w-full">
               <VirtualHangulKeypad
                 currentCellChar={selectedCell ? userGrid[selectedCell.row]?.[selectedCell.col] || '' : ''}
                 onInputChar={handleVirtualKeyInput}
@@ -895,11 +904,49 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({
                 }}
                 onPrevCell={handlePrevCell}
                 onNextCell={handleNextCell}
+                onConfirm={handleNextCell}
+                onRequestHint={() => setIsChosungModalOpen(true)}
+                hintBalance={hintBalance}
+                useSystemKeyboard={useSystemKeyboard}
+                onToggleSystemKeyboard={() => setUseSystemKeyboard((prev) => !prev)}
+              />
+            </div>
+
+            {/* 4. Secondary Controls & Level Switcher (below keyboard) */}
+            <div className="w-full bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-2.5 sm:p-3 space-y-2.5">
+              <GameControls
+                hintBalance={hintBalance}
+                onRequestHint={() => setIsChosungModalOpen(true)}
+                onCheckWrong={handleCheckAnswers}
+                onClearActiveWord={() => {
+                  if (!activeWord) return;
+                  const newGrid = userGrid.map((r) => [...r]);
+                  for (let i = 0; i < activeWord.length; i++) {
+                    const r = activeWord.direction === 'across' ? activeWord.startRow : activeWord.startRow + i;
+                    const c = activeWord.direction === 'across' ? activeWord.startCol + i : activeWord.startCol;
+                    newGrid[r][c] = '';
+                  }
+                  setUserGrid(newGrid);
+                  persistActiveSession(newGrid, revealedChosungs, selectedCell, activeWordId, activeDirection);
+                }}
+                onResetBoard={handleResetBoard}
+                onGenerateNewBoard={handleNewPuzzle}
+              />
+
+              <CategoryLevelBar
+                selectedCategory={selectedCategory}
+                onSelectCategory={onSelectCategory}
+                onOpenCategoryModal={() => setIsCategoryModalOpen(true)}
+                currentLevel={currentLevel}
+                maxUnlockedLevel={maxUnlockedLevel}
+                levelClears={levelClears}
+                onSelectLevel={(lvl) => loadBoard(lvl, 1, selectedCategory)}
               />
             </div>
           </div>
 
-          <div className="lg:col-span-5 w-full px-2 sm:px-0">
+          {/* Right Column / Scrollable Clues List */}
+          <div className="lg:col-span-5 w-full px-0.5 sm:px-0">
             <CluesList
               placedWords={board.placedWords}
               activeWord={activeWord}

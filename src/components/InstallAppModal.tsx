@@ -53,7 +53,7 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
         {/* App Icon Display with soft shadow */}
         <div className="relative mx-auto w-24 h-24 mb-4">
           <img
-            src="/icon-192.png"
+            src="/icon-192.png?v=3"
             alt="지식 탐구 낱말퍼즐 앱 아이콘"
             className="w-24 h-24 rounded-2xl shadow-lg border border-sky-100 object-cover"
           />

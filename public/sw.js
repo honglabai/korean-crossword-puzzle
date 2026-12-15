@@ -1,5 +1,5 @@
 // Knowledge Crossword Offline Service Worker
-const CACHE_NAME = 'knowledge-crossword-v2';
+const CACHE_NAME = 'knowledge-crossword-v3';
 
 const STATIC_ASSETS = [
   '/',

@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen } from 'lucide-react';
+import { Bell, Settings, ChevronDown } from 'lucide-react';
 import { sounds } from '../utils/audio';
 import { CategoryId } from '../types/puzzle';
 import { getCategoryMeta } from '../data/categoryRegistry';
@@ -10,93 +10,178 @@ interface WorkbookHeaderProps {
   selectedCategory?: CategoryId;
   elapsedSeconds?: number;
   isTimerRunning?: boolean;
+  isCompactChallenge?: boolean;
+  hasUnreadDaily?: boolean;
   onOpenTest?: () => void;
   onOpenCategoryModal?: () => void;
   onOpenInstallModal?: () => void;
+  onOpenDailyChallenge?: () => void;
+  onOpenSettings?: () => void;
+  onGoHome?: () => void;
 }
 
 export const WorkbookHeader: React.FC<WorkbookHeaderProps> = ({
   currentLevel,
   clearCountInLevel,
   selectedCategory = 'POLITICS',
+  isCompactChallenge = false,
+  hasUnreadDaily = false,
   onOpenCategoryModal,
   onOpenInstallModal,
+  onOpenDailyChallenge,
+  onOpenSettings,
+  onGoHome,
 }) => {
   const catMeta = getCategoryMeta(selectedCategory);
 
-  // Difficulty tier label and word count: 초급 : 10단어
   const tierInfo =
     currentLevel <= 3
-      ? { label: '초급', words: 10, badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300' }
+      ? { label: '초급', words: 10, pill: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
       : currentLevel <= 7
-      ? { label: '중급', words: 15, badgeClass: 'bg-amber-100 text-amber-800 border-amber-300' }
-      : { label: '고급', words: 20, badgeClass: 'bg-purple-100 text-purple-800 border-purple-300' };
+      ? { label: '중급', words: 15, pill: 'bg-sky-50 text-sky-700 border-sky-200' }
+      : { label: '고급', words: 20, pill: 'bg-violet-50 text-violet-700 border-violet-200' };
 
-  return (
-    <header className="relative w-full max-w-5xl mx-auto pt-2 pb-1 px-1.5 sm:px-3 select-none touch-manipulation">
-      {/* 1번째 줄: [🏛️] 대한민국 헌법·정치 낱말퍼즐  [앱 설치] */}
-      <div className="flex items-center gap-2 sm:gap-2.5 flex-nowrap w-full">
-        {/* [🏛️] 분야 변경 버튼 */}
-        {onOpenCategoryModal && (
+  // Compact single-line header during puzzle gameplay so clue + board + keyboard always fit on screen
+  if (isCompactChallenge) {
+    return (
+      <header className="w-full max-w-5xl mx-auto px-2 sm:px-4 py-1.5 bg-white/95 border-b border-slate-200/80 select-none touch-manipulation flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
           <button
+            type="button"
             onClick={() => {
               sounds.playKey();
-              onOpenCategoryModal();
+              if (onGoHome) onGoHome();
             }}
-            className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 bg-white/95 rounded-xl shadow-2xs border border-slate-200 shrink-0 hover:scale-105 active:scale-95 transition cursor-pointer"
-            title="분야 변경"
+            className="shrink-0 rounded-lg overflow-hidden shadow-2xs border border-sky-200 active:scale-95 transition cursor-pointer"
+            title="홈으로 이동"
           >
-            <span className="text-lg sm:text-xl">{catMeta.icon}</span>
+            <img src="/icon-192.png?v=3" alt="지식 탐구 낱말퍼즐" className="w-7 h-7 block" />
           </button>
-        )}
 
-        {/* 대한민국 헌법·정치 낱말퍼즐 제목 */}
-        <h1 className="text-base sm:text-xl md:text-2xl font-black text-slate-800 tracking-tight whitespace-nowrap truncate min-w-0">
-          <span>{catMeta.fullName} 낱말퍼즐</span>
-        </h1>
-
-        {/* [앱 설치] 버튼 */}
-        {onOpenInstallModal && (
           <button
+            type="button"
             onClick={() => {
               sounds.playKey();
-              onOpenInstallModal();
+              if (onOpenCategoryModal) onOpenCategoryModal();
             }}
-            className="inline-flex items-center gap-1 px-2.5 py-1 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white rounded-full shadow-2xs text-[11px] sm:text-xs font-black transition cursor-pointer active:scale-95 border border-sky-400 shrink-0 whitespace-nowrap ml-1 sm:ml-2"
-            title="홈 화면에 낱말퍼즐 앱 설치하기"
+            className="flex items-center gap-1.5 px-2 py-1 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 transition cursor-pointer min-w-0"
+            title="지식 분야 변경"
           >
-            <img src="/favicon-32x32.png" alt="" className="w-3 h-3 rounded-xs" />
-            <span>앱 설치</span>
+            <img src={catMeta.iconImage} alt={catMeta.name} className="w-4 h-4 object-contain shrink-0" />
+            <span className="text-xs sm:text-sm font-black text-slate-800 truncate">
+              {catMeta.name} Lv.{currentLevel}
+            </span>
+            <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
           </button>
-        )}
-      </div>
 
-      {/* 2번째 줄: 📖 Level 1 (초급 단계 · 판당 10단어 출제)       진행도: 0/3판 */}
-      <div className="mt-1 sm:mt-1.5 flex items-center justify-between text-xs text-slate-600 bg-white/70 backdrop-blur-xs px-2.5 py-1 sm:py-1.5 rounded-xl border border-slate-200/60 shadow-2xs flex-wrap gap-1">
-        <div className="flex items-center gap-1.5 font-bold">
-          <BookOpen className="w-4 h-4 text-[#0288d1]" />
-          <span>Level {currentLevel}</span>
-          <span className="text-slate-400 font-normal">
-            ({tierInfo.label} 단계 · 판당 {tierInfo.words}단어 출제)
+          <span className={`hidden xs:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black border shrink-0 ${tierInfo.pill}`}>
+            {tierInfo.label} · {tierInfo.words}단어
           </span>
         </div>
-        <div className="flex items-center gap-2 font-bold">
-          <span className="text-slate-500">진행도:</span>
-          <div className="flex items-center gap-1">
-            {[1, 2, 3].map((num) => (
-              <span
-                key={num}
-                className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black transition ${
-                  num <= clearCountInLevel
-                    ? 'bg-[#0288d1] text-white shadow-xs'
-                    : 'bg-slate-200 text-slate-500'
-                }`}
-              >
-                {num}
-              </span>
-            ))}
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1 text-[11px] font-black text-slate-600 bg-slate-50 px-2 py-0.5 rounded-lg border border-slate-200">
+            <span>관문</span>
+            <span className="text-[#0288d1] font-mono">{clearCountInLevel}/3</span>
           </div>
-          <span className="text-[#0288d1] font-mono ml-1">{clearCountInLevel} / 3 판</span>
+
+          {onOpenSettings && (
+            <button
+              type="button"
+              onClick={() => {
+                sounds.playKey();
+                onOpenSettings();
+              }}
+              className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition cursor-pointer"
+              title="설정"
+            >
+              <Settings className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+      </header>
+    );
+  }
+
+  // Standard Screenshot-1 Home/Tab Header
+  return (
+    <header className="w-full max-w-xl mx-auto px-3.5 sm:px-4 pt-3 pb-1.5 select-none touch-manipulation">
+      <div className="flex items-center justify-between gap-2">
+        {/* Left: Brand App Icon + Stacked Title (matches Screenshot 1 mockup) */}
+        <button
+          type="button"
+          onClick={() => {
+            sounds.playKey();
+            if (onGoHome) onGoHome();
+          }}
+          className="flex items-center gap-2.5 text-left min-w-0 cursor-pointer group"
+        >
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden shadow-xs border border-sky-200/80 shrink-0 group-hover:scale-105 transition">
+            <img
+              src="/icon-192.png?v=3"
+              alt="지식 탐구 가로세로 낱말퍼즐"
+              className="w-full h-full object-cover block"
+            />
+          </div>
+          <div className="min-w-0">
+            <span className="block text-[10.5px] sm:text-[11px] font-bold text-slate-500 leading-none mb-0.5">
+              지식 탐구
+            </span>
+            <h1 className="text-base sm:text-lg font-black text-slate-900 tracking-tight leading-tight truncate">
+              가로세로 낱말퍼즐
+            </h1>
+          </div>
+        </button>
+
+        {/* Right: Install Pill + Daily Bell + Settings Gear (matches Screenshot 1 mockup) */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          {onOpenInstallModal && (
+            <button
+              type="button"
+              onClick={() => {
+                sounds.playKey();
+                onOpenInstallModal();
+              }}
+              className="inline-flex items-center gap-1 px-2.5 py-1 bg-gradient-to-r from-[#0288d1] to-[#1d6ae5] hover:opacity-95 text-white rounded-full shadow-2xs text-[11px] font-black transition cursor-pointer active:scale-95 whitespace-nowrap"
+              title="홈 화면에 앱 설치"
+            >
+              <img src="/favicon-32x32.png?v=3" alt="" className="w-3.5 h-3.5 rounded-[3px]" />
+              <span>앱 설치</span>
+            </button>
+          )}
+
+          {onOpenDailyChallenge && (
+            <button
+              type="button"
+              onClick={() => {
+                sounds.playKey();
+                onOpenDailyChallenge();
+              }}
+              className="relative p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition cursor-pointer"
+              title="오늘의 낱말퍼즐"
+              aria-label="오늘의 낱말퍼즐 열기"
+            >
+              <Bell className="w-5 h-5 stroke-[2]" />
+              {hasUnreadDaily && (
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white" />
+              )}
+            </button>
+          )}
+
+          {onOpenSettings && (
+            <button
+              type="button"
+              onClick={() => {
+                sounds.playKey();
+                onOpenSettings();
+              }}
+              className="p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition cursor-pointer"
+              title="설정"
+              aria-label="환경 설정 열기"
+            >
+              <Settings className="w-5 h-5 stroke-[2]" />
+            </button>
+          )}
         </div>
       </div>
     </header>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { GraduationCap, BookOpen, BookmarkCheck } from 'lucide-react';
 import { CategoryId } from '../../types/puzzle';
 import { WrongWordItem } from '../../types/progress';
@@ -31,6 +31,10 @@ export const KnowledgeHubView: React.FC<KnowledgeHubViewProps> = ({
   initialSubTab = 'ARTICLES',
 }) => {
   const [subTab, setSubTab] = useState<KnowledgeSubTab>(initialSubTab);
+
+  useEffect(() => {
+    setSubTab(initialSubTab);
+  }, [initialSubTab]);
 
   const wrongCount = wrongWords.filter((w) => !w.mastered).length;
 
